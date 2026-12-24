@@ -1,0 +1,141 @@
+package com.doomless.launcher
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Color as AColor
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+
+enum class Screen { Home, Ads, Video, Search }
+
+class MainActivity : ComponentActivity() {
+    /** Changes whenever the user comes back or an app is added, so icons and events refresh. */
+    private var refresh by mutableIntStateOf(0)
+    private var homePresses by mutableIntStateOf(0)
+
+    private val packages = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            Device.enforce(c)
+            refresh++
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(SystemBarStyle.dark(AColor.TRANSPARENT), SystemBarStyle.dark(AColor.TRANSPARENT))
+        registerReceiver(packages, IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addDataScheme("package")
+        })
+        setContent { App(refresh, homePresses) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Device.enforce(this)
+        refresh++
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) homePresses++
+    }
+
+    override fun onDestroy() {
+        unregisterReceiver(packages)
+        super.onDestroy()
+    }
+}
+
+private val tabs = listOf(
+    "Widgets" to Icons.WIDGETS, "Goals" to Icons.GOALS, "Business" to Icons.BUSINESS, "Content" to Icons.CONTENT,
+)
+
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
+@Composable
+fun App(refresh: Int, homePresses: Int) {
+    var screen by remember { mutableStateOf(Screen.Home) }
+    var missing by remember { mutableStateOf<AppEntry?>(null) }
+    val pager = rememberPagerState { tabs.size }
+    val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val open: (AppEntry) -> Unit = { if (!Device.open(context, it)) missing = it }
+
+    LaunchedEffect(homePresses) {
+        if (homePresses > 0) { missing = null; screen = Screen.Home; pager.scrollToPage(0) }
+    }
+    LaunchedEffect(pager.currentPage) { focus.clearFocus() }
+    // A home screen has nowhere to go back to.
+    BackHandler { if (screen != Screen.Home) screen = Screen.Home }
+
+    Box(Modifier.fillMaxSize().background(C.bg).systemBarsPadding().imePadding()) {
+        when (screen) {
+            Screen.Home -> Column(Modifier.fillMaxSize()) {
+                HorizontalPager(pager, Modifier.weight(1f)) { page ->
+                    when (page) {
+                        0 -> WidgetsTab(refresh)
+                        1 -> GoalsTab()
+                        2 -> key(refresh) { BusinessTab(open) }
+                        else -> ContentTab(onAds = { screen = Screen.Ads }, onVideo = { screen = Screen.Video })
+                    }
+                }
+                if (!WindowInsets.isImeVisible) TabBar(
+                    current = pager.currentPage,
+                    onTab = { scope.launch { pager.animateScrollToPage(it) } },
+                    onSearch = { screen = Screen.Search },
+                )
+            }
+            Screen.Ads -> AdsScreen { screen = Screen.Home }
+            Screen.Video -> VideoScreen { screen = Screen.Home }
+            Screen.Search -> SearchScreen(refresh, open) { screen = Screen.Home }
+        }
+        missing?.let { MissingApp(it) { missing = null } }
+    }
+}
+
+@Composable
+private fun TabBar(current: Int, onTab: (Int) -> Unit, onSearch: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(Modifier.weight(1f).clip(RoundedCornerShape(30.dp)).background(C.card).padding(6.dp)) {
+            tabs.forEachIndexed { i, (name, icon) ->
+                val on = i == current
+                Column(
+                    Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(if (on) C.raised else C.card)
+                        .selectable(on, role = Role.Tab) { onTab(i) }.padding(vertical = 9.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Glyph(icon, 21.dp, if (on) C.accent else C.muted)
+                    Text(name, Modifier.padding(top = 3.dp), style = Small.copy(fontSize = 12.sp, lineHeight = 16.sp, color = if (on) C.ink else C.muted))
+                }
+            }
+        }
+        RoundButton(Icons.SEARCH, "Search", size = 56.dp, onClick = onSearch)
+    }
+}
