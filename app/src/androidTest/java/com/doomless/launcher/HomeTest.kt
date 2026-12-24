@@ -27,6 +27,10 @@ class HomeTest {
     private fun text(t: String): UiObject2 = d.wait(Until.findObject(By.text(t)), 20000) ?: run { shot("fail"); throw AssertionError("Not on screen: $t") }
     private fun desc(t: String): UiObject2 = d.wait(Until.findObject(By.desc(t)), 20000) ?: run { shot("fail"); throw AssertionError("Not on screen: $t") }
     private fun shot(name: String) { Thread.sleep(700); d.takeScreenshot(File(c.getExternalFilesDir("shots"), "$name.png")) }
+    private fun type(field: String, words: String) {
+        desc(field).click(); Thread.sleep(1500)
+        d.executeShellCommand("input text ${words.replace(" ", "%s")}"); Thread.sleep(1000)
+    }
     private fun closeKeyboard() {
         Thread.sleep(500)
         if (d.executeShellCommand("dumpsys input_method").contains("mInputShown=true")) d.pressBack()
@@ -42,9 +46,9 @@ class HomeTest {
 
     @Test fun t2_goalsAreKept() {
         text("Goals").click(); text("Vision"); shot("2-goals-empty")
-        desc("Vision").text = "Test vision"
+        type("Vision", "Test vision"); shot("2-goals-typing")
         closeKeyboard()
-        desc("Goal 1").text = "Test goal"
+        type("Goal 1", "Test goal")
         closeKeyboard()
         launch(); text("Goals").click()
         text("Test vision"); text("Test goal"); text("3 daily non-negotiables")
@@ -60,20 +64,20 @@ class HomeTest {
     @Test fun t4_adsTinder() {
         text("Content").click(); text("Camera"); shot("4-content")
         text("Ads Tinder").click(); text("Women").click(); text("35–54").click(); shot("4-ads-audience")
-        text("Start swiping").click(); text("1 of 5"); shot("4-ads-card")
+        text("Start swiping").click(); text("1 of 6"); shot("4-ads-card")
         val y = d.displayHeight / 2; val w = d.displayWidth
         d.swipe(w / 4, y, w - 40, y, 25)
-        text("2 of 5"); text("Saved 1")
+        text("2 of 6"); text("Saved 1")
         d.swipe(w * 3 / 4, y, 40, y, 25)
-        text("3 of 5"); text("Saved 1")
+        text("3 of 6"); text("Saved 1")
         text("Saved 1").click(); shot("4-ads-saved")
     }
 
     @Test fun t5_videoDrafts() {
         text("Content").click(); text("AI Video Editor").click()
-        desc("Describe the edit").text = "15 seconds, fast cuts"
+        type("Describe the edit", "15 seconds, fast cuts")
         closeKeyboard(); text("Save draft").click()
-        text("UGC · 0 clips"); shot("5-video")
+        text("UGC · 0 clips"); text("15 seconds, fast cuts"); shot("5-video")
     }
 
     @Test fun t6_search() {
