@@ -27,6 +27,8 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Make room for the virtual phone
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
       - name: Use it on a virtual Pixel
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -34,6 +36,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
+          disk-size: 4096M
+          emulator-boot-timeout: 300
           disable-animations: false
           script: ./ci/check.sh
       - name: Save the app, screenshots and logs to the ci-output branch

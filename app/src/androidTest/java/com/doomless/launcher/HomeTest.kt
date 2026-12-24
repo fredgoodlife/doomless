@@ -27,6 +27,10 @@ class HomeTest {
     private fun text(t: String): UiObject2 = d.wait(Until.findObject(By.text(t)), 8000) ?: run { shot("fail"); throw AssertionError("Not on screen: $t") }
     private fun desc(t: String): UiObject2 = d.wait(Until.findObject(By.desc(t)), 8000) ?: run { shot("fail"); throw AssertionError("Not on screen: $t") }
     private fun shot(name: String) { Thread.sleep(700); d.takeScreenshot(File(c.getExternalFilesDir("shots"), "$name.png")) }
+    private fun closeKeyboard() {
+        Thread.sleep(500)
+        if (d.executeShellCommand("dumpsys input_method").contains("mInputShown=true")) d.pressBack()
+    }
     private fun launch() {
         c.startActivity(c.packageManager.getLaunchIntentForPackage(c.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK))
         text("Widgets")
@@ -39,9 +43,9 @@ class HomeTest {
     @Test fun t2_goalsAreKept() {
         text("Goals").click(); text("Vision"); shot("2-goals-empty")
         desc("Vision").text = "Test vision"
-        d.pressBack()
+        closeKeyboard()
         desc("Goal 1").text = "Test goal"
-        d.pressBack()
+        closeKeyboard()
         launch(); text("Goals").click()
         text("Test vision"); text("Test goal"); text("3 daily non-negotiables")
         shot("2-goals-filled")
@@ -68,7 +72,7 @@ class HomeTest {
     @Test fun t5_videoDrafts() {
         text("Content").click(); text("AI Video Editor").click()
         desc("Describe the edit").text = "15 seconds, fast cuts"
-        d.pressBack(); text("Save draft").click()
+        closeKeyboard(); text("Save draft").click()
         text("UGC · 0 clips"); shot("5-video")
     }
 
