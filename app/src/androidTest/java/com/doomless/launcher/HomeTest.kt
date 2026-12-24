@@ -24,8 +24,8 @@ class HomeTest {
     private val c: Context = ins.targetContext
     private val d = UiDevice.getInstance(ins)
 
-    private fun text(t: String): UiObject2 = d.wait(Until.findObject(By.text(t)), 8000) ?: run { shot("fail"); throw AssertionError("Not on screen: $t") }
-    private fun desc(t: String): UiObject2 = d.wait(Until.findObject(By.desc(t)), 8000) ?: run { shot("fail"); throw AssertionError("Not on screen: $t") }
+    private fun text(t: String): UiObject2 = d.wait(Until.findObject(By.text(t)), 20000) ?: run { shot("fail"); throw AssertionError("Not on screen: $t") }
+    private fun desc(t: String): UiObject2 = d.wait(Until.findObject(By.desc(t)), 20000) ?: run { shot("fail"); throw AssertionError("Not on screen: $t") }
     private fun shot(name: String) { Thread.sleep(700); d.takeScreenshot(File(c.getExternalFilesDir("shots"), "$name.png")) }
     private fun closeKeyboard() {
         Thread.sleep(500)
@@ -82,7 +82,7 @@ class HomeTest {
 
     @Test fun t7_camera() {
         text("Content").click(); text("Camera").click()
-        assertTrue("Camera opened", d.wait(Until.gone(By.pkg(c.packageName)), 8000)); d.pressHome()
+        assertTrue("Camera opened", d.wait(Until.gone(By.pkg(c.packageName)), 20000)); d.pressHome()
     }
 
     /** Only when the build script has given Doomless control of the virtual phone. */

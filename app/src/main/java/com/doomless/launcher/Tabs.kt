@@ -52,19 +52,27 @@ fun Page(content: @Composable ColumnScope.() -> Unit) = Column(
 // ---------- Widgets ----------
 
 @Composable
-fun WidgetsTab(refresh: Int) = Page {
+fun WidgetsTab(refresh: Int) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val c = LocalContext.current
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     LaunchedEffect(refresh) {
         while (true) { now = LocalDateTime.now(); delay(1000L * (60 - now.second)) }
     }
     val pattern = if (DateFormat.is24HourFormat(c)) "HH:mm" else "h:mm"
-    Text(now.format(DateTimeFormatter.ofPattern(pattern)), style = Title.copy(fontSize = 76.sp, lineHeight = 78.sp, letterSpacing = (-2.5).sp))
-    Text(now.format(DateTimeFormatter.ofPattern("EEEE d MMMM")), style = Body.copy(color = C.muted))
-    Spacer(Modifier.height(24.dp))
-    CalendarWidget(now.toLocalDate(), refresh, now.minute)
-    Spacer(Modifier.height(14.dp))
-    ResultsWidget()
+    // Clock up top, widgets down where the thumb is. Scrolls on small screens.
+    Column(
+        Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 24.dp).padding(top = 28.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(Modifier.padding(bottom = 24.dp)) {
+            Text(now.format(DateTimeFormatter.ofPattern(pattern)), style = Title.copy(fontSize = 84.sp, lineHeight = 88.sp, letterSpacing = (-2.5).sp))
+            Text(now.format(DateTimeFormatter.ofPattern("EEEE d MMMM")), style = Body.copy(fontSize = 17.sp, color = C.muted))
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            CalendarWidget(now.toLocalDate(), refresh, now.minute)
+            ResultsWidget()
+        }
+    }
 }
 
 private data class Event(val title: String, val time: String)
