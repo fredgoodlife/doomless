@@ -40,7 +40,17 @@ class HomeTest {
         text("Widgets")
     }
 
-    @Before fun start() { launch() }
+    /** A slow build server can freeze Android's own system screens; wait those out. */
+    private fun dismissSystemFreezes() = repeat(10) {
+        val wait = d.wait(Until.findObject(By.res("android:id/aerr_wait")), 1500) ?: return
+        wait.click(); Thread.sleep(8000)
+    }
+
+    @Before fun start() {
+        dismissSystemFreezes()
+        launch()
+        dismissSystemFreezes()
+    }
 
     @Test fun t1_widgets() { text("Results today"); text("Sample numbers"); shot("1-widgets") }
 

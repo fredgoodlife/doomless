@@ -13,7 +13,7 @@ for _ in $(seq 1 15); do
   sleep 15
 done
 adb shell settings put global hide_error_dialogs 1
-sleep 45
+sleep 90
 adb logcat -c
 adb shell am instrument -w $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee out/tests.txt
 adb pull /sdcard/Android/data/$PKG/files/shots out/ || true
