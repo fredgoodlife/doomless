@@ -26,6 +26,8 @@ and a USB-C cable. The phone must have **no Google account on it yet**.
    adb shell dpm set-device-owner com.doomless.launcher/.AdminReceiver
    ```
 
+   If the second command complains about accounts and you haven't added any, wait a minute and repeat it.
+
 4. Press Home on the phone and choose **Doomless → Always**.
 5. Now add your Google account, then tap Slack, WhatsApp and the AIs to install them.
 

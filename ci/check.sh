@@ -6,13 +6,12 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell settings put system time_12_24 24
 adb shell pm list packages | grep youtube
-# The virtual phone can ship with app-made accounts; a freshly reset Pixel has none.
-adb shell dumpsys account | grep -E "Account \\{|ServiceInfo" | head -40 | tee out/accounts.txt
-for type in $(grep -oE "Account \\{name=.*type=[^}]+" out/accounts.txt | sed 's/.*type=//' | sort -u); do
-  owner=$(grep "ServiceInfo.*type=$type}" out/accounts.txt | grep -oE "ComponentInfo\\{[^/]+" | head -1 | cut -d'{' -f2)
-  [ -n "$owner" ] && adb shell pm uninstall --user 0 "$owner"
+# Google's services can hold a temporary account just after start-up, so try for a few minutes.
+for _ in $(seq 1 15); do
+  adb shell dpm set-device-owner $PKG/.AdminReceiver 2>&1 | head -3 | tee out/control.txt
+  grep -q "^Success" out/control.txt && break
+  sleep 15
 done
-adb shell dpm set-device-owner $PKG/.AdminReceiver 2>&1 | head -3 | tee out/control.txt
 adb shell settings put global hide_error_dialogs 1
 sleep 45
 adb logcat -c
