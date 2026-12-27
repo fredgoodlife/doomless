@@ -15,7 +15,7 @@ import android.provider.CalendarContract
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -44,14 +44,22 @@ class HomeTest {
     private val c: Context = ins.targetContext
     private val d = UiDevice.getInstance(ins)
 
-    private fun text(t: String): UiObject2 = d.wait(Until.findObject(By.text(t)), 20000) ?: miss(t)
-    private fun part(t: String): UiObject2 = d.wait(Until.findObject(By.textContains(t)), 20000) ?: miss(t)
-    private fun desc(t: String): UiObject2 = d.wait(Until.findObject(By.desc(t)), 20000) ?: miss(t)
+    /** Looks again with a fresh copy of the screen each time: on a slow server Android can hand out an old one. */
+    private fun find(by: BySelector): UiObject2? {
+        val until = System.currentTimeMillis() + 20000
+        while (System.currentTimeMillis() < until) { ins.uiAutomation.clearCache(); d.findObject(by)?.let { return it }; Thread.sleep(400) }
+        return null
+    }
+    private fun text(t: String) = find(By.text(t)) ?: miss(t)
+    private fun part(t: String) = find(By.textContains(t)) ?: miss(t)
+    private fun desc(t: String) = find(By.desc(t)) ?: miss(t)
     private fun miss(t: String): Nothing { shot("fail-${t.filter { it.isLetterOrDigit() }.take(20)}"); throw AssertionError("Not on screen: $t") }
     private fun gone(t: String) = assertTrue("Still on screen: $t", d.wait(Until.gone(By.text(t)), 10000))
     private fun shot(name: String) { Thread.sleep(900); d.takeScreenshot(File(c.getExternalFilesDir("shots"), "$name.png")) }
     private fun type(field: String, words: String) {
-        desc(field).click(); Thread.sleep(1500)
+        desc(field).click()
+        repeat(20) { if (!d.executeShellCommand("dumpsys input_method").contains("mInputShown=true")) Thread.sleep(500) }
+        Thread.sleep(1500)
         d.executeShellCommand("input text ${words.replace(" ", "%s")}"); Thread.sleep(1500L + words.length * 150)
     }
     private fun closeKeyboard() {
