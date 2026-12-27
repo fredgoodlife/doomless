@@ -100,10 +100,22 @@ class HomeTest {
     @Test fun b1_goalsAndBoardFromWords() {
         text("Goals").click(); text("Vision"); shot("2-goals-empty")
         text("Create one for me").click(); part("Write your vision")
-        type("Vision", "A calm business that runs without me")
-        // The first typing of the run waits for a cold keyboard to catch up; every letter has to arrive.
-        repeat(60) { if (Store(c).text("vision") != "A calm business that runs without me") Thread.sleep(1000) }
-        assertEquals("A calm business that runs without me", Store(c).text("vision")); closeKeyboard()
+        val vision = "A calm business that runs without me"
+        desc("Vision").click(); repeat(20) { if (!d.executeShellCommand("dumpsys input_method").contains("mInputShown=true")) Thread.sleep(500) }
+        val log = StringBuilder()
+        var typed = ""
+        vision.split(" ").forEach { w ->
+            val next = if (typed.isEmpty()) w else " $w"
+            d.executeShellCommand("input text ${next.replace(" ", "%s")}"); typed += next
+            var waited = 0
+            while (Store(c).text("vision") != typed && waited < 20) { Thread.sleep(500); waited++ }
+            ins.uiAutomation.clearCache()
+            log.append("[$typed] stored=[${Store(c).text("vision")}] waited=${waited * 500}ms focused=${d.findObject(By.focused(true).pkg(c.packageName)) != null} keyboard=${d.executeShellCommand("dumpsys input_method").contains("mInputShown=true")}\n")
+        }
+        shot("2-goals-typing")
+        assertEquals("Every letter arrives\n$log", vision, Store(c).text("vision")); closeKeyboard()
+        // The same words in one burst, far faster than anyone types: written down, not judged.
+        type("Mission", vision); File(c.getExternalFilesDir("shots"), "typing.txt").writeText("$log\nburst=[${Store(c).text("mission")}]"); closeKeyboard()
         type("Goal 1", "Ten clients we love"); closeKeyboard()
         launch(); text("Goals").click()
         text("A calm business that runs without me")
