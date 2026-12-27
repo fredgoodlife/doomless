@@ -4,13 +4,13 @@ The smarter phone for entrepreneurs: a home screen that replaces the standard on
 
 | Tab | What's on it |
 |---|---|
-| **Widgets** | Clock, calendar, results (sample numbers until a source is connected) |
-| **Goals** | Editable text: vision, mission, top 3 goals for 2027, 3 daily non-negotiables |
-| **Business** | Email, Slack, AIs, WhatsApp |
-| **Content** | Camera, Ads Tinder (sample ads), AI Video Editor (saves drafts; the AI isn't connected) |
+| **Dashboard** | Clock, calendar (today first, any week), real results with traffic lights from Growth HQ |
+| **Goals** | Vision board (own photos, or made for you), vision, mission, top 3 goals for 2027, 3 daily non-negotiables |
+| **Business** | Unified inbox, Email, Slack, WhatsApp, Claude, ChatGPT, Gemini, Ads Tinder, Video Editor, Approvals, Morning brief, Camera, Scan QR |
 
-Phone, Maps, Settings and the rest of the approved apps are behind the search button.
-Which apps are allowed or blocked is set in `app/src/main/java/com/doomless/launcher/Catalog.kt`.
+There is no browser. Links and QR codes open in one locked page that can't leave its website, and a link to a
+feed opens that single post only. Phone, Maps, Settings and the phone's own controls are behind the search button.
+Which apps, clients and websites are allowed is set in `app/src/main/java/com/doomless/launcher/Catalog.kt`.
 
 ## Install on the Pixel
 
@@ -31,11 +31,19 @@ and a USB-C cable. The phone must have **no Google account on it yet**.
 4. Press Home on the phone and choose **Doomless → Always**.
 5. Now add your Google account, then tap Slack, WhatsApp and the AIs to install them.
 
-The second command lets Doomless hide feed apps. To undo it: search button → bottom of the list →
+Then let the unified inbox read notifications (or do it later from the Inbox screen):
+
+```
+adb shell cmd notification allow_listener com.doomless.launcher/com.doomless.launcher.InboxService
+```
+
+**To update** a phone that already runs Doomless: `adb install -r doomless.apk`. Unlock the app store first if it's locked.
+
+The `dpm` command lets Doomless hide feed apps and browsers. To undo it: search button → bottom of the list →
 **Release control**.
 
 ## Builds
 
-Every push is compiled, then used on a virtual Pixel. The app, screenshots and logs land on the
+Every push is compiled, then used on a virtual Pixel with a pretend Growth HQ (`ci/growth-hq`, made-up numbers). The app, screenshots and logs land on the
 `ci-output` branch. Builds are signed with a **test key** stored in this repo, so make a private key
 before selling any phones.

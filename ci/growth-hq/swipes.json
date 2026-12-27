@@ -1,0 +1,77 @@
+{
+ "cards": [
+  {
+   "id": 2,
+   "client_id": "hunter-gather",
+   "brand": "Willow & Wick",
+   "ad_url": "https://example.com/0",
+   "media_url": null,
+   "media_type": "image",
+   "headline": "I stopped eating dinner at 9pm. Here is what changed.",
+   "body": "Body copy",
+   "days_live": 148,
+   "reach": "1.2M est. reach",
+   "why": "The habit angle fits without a single claim.",
+   "status": "new",
+   "reason": null,
+   "swiped_by": null,
+   "swiped_at": null,
+   "task_ids": null,
+   "created_at": "2026-12-27T19:40:45.880Z",
+   "has_thumb": true
+  },
+  {
+   "id": 4,
+   "client_id": "hunter-gather",
+   "brand": "Kindroot",
+   "ad_url": "https://example.com/1",
+   "media_url": null,
+   "media_type": "image",
+   "headline": "Three jars. One shelf. No powders in sight.",
+   "body": "Body copy",
+   "days_live": 61,
+   "reach": "+340k in 7 days",
+   "why": "Shows the product in a real kitchen.",
+   "status": "new",
+   "reason": null,
+   "swiped_by": null,
+   "swiped_at": null,
+   "task_ids": null,
+   "created_at": "2026-12-27T19:40:45.880Z",
+   "has_thumb": true
+  },
+  {
+   "id": 6,
+   "client_id": "hunter-gather",
+   "brand": "Oat Theory",
+   "ad_url": "https://example.com/2",
+   "media_url": "http://localhost:8787/none.mp4",
+   "media_type": "video",
+   "headline": "My mum asked what I was drinking.",
+   "body": "Body copy",
+   "days_live": 33,
+   "reach": null,
+   "why": "Feels like a message from a friend.",
+   "status": "new",
+   "reason": null,
+   "swiped_by": null,
+   "swiped_at": null,
+   "task_ids": null,
+   "created_at": "2026-12-27T19:40:45.882Z",
+   "has_thumb": false
+  }
+ ],
+ "history": [],
+ "counts": {
+  "waiting": 3,
+  "liked": 0,
+  "passed": 0
+ },
+ "reasons": [
+  "Not our style",
+  "Too salesy",
+  "Wrong audience",
+  "Seen it before",
+  "Claims we can't make"
+ ]
+}

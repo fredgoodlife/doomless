@@ -14,8 +14,18 @@ for _ in $(seq 1 15); do
 done
 adb shell settings put global hide_error_dialogs 1
 sleep 90
+python3 ci/growth-hq/server.py & HQ=$!
+adb reverse tcp:8787 tcp:8787
+adb shell cmd notification allow_listener $PKG/$PKG.InboxService
+# One calendar entry, three days from now at 10:00.
+CAL="content://com.android.calendar/calendars?caller_is_syncadapter=true&account_name=check&account_type=LOCAL"
+adb shell "content insert --uri '$CAL' --bind account_name:s:check --bind account_type:s:LOCAL --bind name:s:check --bind calendar_displayName:s:check --bind calendar_color:i:255 --bind calendar_access_level:i:700 --bind ownerAccount:s:check --bind visible:i:1 --bind sync_events:i:1"
+CID=$(adb shell "content query --uri content://com.android.calendar/calendars --projection _id" | grep -oE "_id=[0-9]+" | tail -1 | cut -d= -f2)
+AT=$(( ($(date -u +%s) / 86400 + 3) * 86400 + 36000 ))000
+adb shell "content insert --uri content://com.android.calendar/events --bind calendar_id:i:$CID --bind title:s:Lunch --bind dtstart:l:$AT --bind dtend:l:$((AT + 3600000)) --bind eventTimezone:s:UTC"
 adb logcat -c
 adb shell am instrument -w $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee out/tests.txt
+kill $HQ
 adb pull /sdcard/Android/data/$PKG/files/shots out/ || true
 adb logcat -d -s AndroidRuntime:E > out/crashes.txt
 grep -q "^OK (" out/tests.txt

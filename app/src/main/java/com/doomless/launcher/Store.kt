@@ -13,6 +13,30 @@ class Store(c: Context) {
     fun text(key: String) = p.getString("text_$key", "") ?: ""
     fun setText(key: String, value: String) = p.edit().putString("text_$key", value).apply()
 
+    /** Growth HQ: the address and the signed-in session. The password itself is never kept. */
+    var hqUrl: String
+        get() = p.getString("hq_url", null) ?: "https://goodlife-growth-production.up.railway.app"
+        set(v) = p.edit().putString("hq_url", v).apply()
+    var hqSession: String?
+        get() = p.getString("hq_session", null)
+        set(v) = p.edit().putString("hq_session", v).apply()
+    var hqCache: String?
+        get() = p.getString("hq_cache", null)
+        set(v) = p.edit().putString("hq_cache", v).apply()
+    var inbox: String
+        get() = p.getString("inbox", null) ?: "[]"
+        set(v) = p.edit().putString("inbox", v).apply()
+
+    var chromeUntil: Long
+        get() = p.getLong("chrome_until", 0)
+        set(v) = p.edit().putLong("chrome_until", v).apply()
+    var lights: String
+        get() = p.getString("lights", null) ?: "{}"
+        set(v) = p.edit().putString("lights", v).apply()
+    var briefedOn: String
+        get() = p.getString("briefed_on", null) ?: ""
+        set(v) = p.edit().putString("briefed_on", v).apply()
+
     var savedAds: Set<String>
         get() = p.getStringSet("saved_ads", emptySet())!!.toSet()
         set(v) = p.edit().putStringSet("saved_ads", v).apply()

@@ -59,8 +59,98 @@ val sampleAds = listOf(
     Ad("a10", "Pocket Garden", "Time lapse", "I forgot about it for 12 days. Look.", "The payoff is promised in the first line.", all, setOf(Age.Young, Age.Older), 0xFF35561F, 0xFF141B0F),
 )
 
+/** One card in the deck, real or sample. */
+data class DeckCard(
+    val key: String, val brand: String, val format: String, val hook: String, val why: String,
+    val from: Long, val to: Long, val real: SwipeCard? = null,
+)
+private fun Ad.card() = DeckCard(id, brand, format, hook, why, from, to)
+private fun SwipeCard.card() = DeckCard("$id", brand, listOfNotNull(days?.let { "$it days live" }, reach).joinToString(" · ").ifEmpty { type },
+    headline ?: body?.take(120) ?: brand, why ?: "", 0xFF1C1F23, 0xFF0F1113, this)
+
 @Composable
-fun AdsScreen(onBack: () -> Unit) {
+fun AdsScreen(onSignIn: () -> Unit, onBack: () -> Unit) {
+    val c = LocalContext.current
+    if (Hq(c).signedIn) RealAds(onSignIn, onBack) else SampleAds(onSignIn, onBack)
+}
+
+@Composable
+private fun RealAds(onSignIn: () -> Unit, onBack: () -> Unit) {
+    val c = LocalContext.current
+    val hq = remember { Hq(c) }
+    val scope = rememberCoroutineScope()
+    val names = remember { hq.cached()?.second?.associate { it.id to it.name }.orEmpty() }
+    var client by remember { mutableStateOf(Catalog.clients.first()) }
+    var cards by remember(client) { mutableStateOf<List<SwipeCard>?>(null) }
+    var note by remember(client) { mutableStateOf<String?>(null) }
+    var last by remember(client) { mutableStateOf<SwipeCard?>(null) }
+    var playing by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(client) {
+        try { cards = hq.deck(client) } catch (e: SignedOut) { onSignIn() } catch (e: Exception) { note = e.message ?: "Couldn't load the ads" }
+    }
+    playing?.let { url -> return VideoPlayer(url) { playing = null } }
+    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
+        TopBar("Ads Tinder", onBack)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Catalog.clients.forEach { id -> Pill(names[id] ?: id, client == id) { client = id } }
+        }
+        note?.let {
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(it, Modifier.weight(1f), style = Small)
+                last?.let { card ->
+                    Text("Undo", Modifier.clickable {
+                        scope.launch {
+                            try { hq.swipe(card.id, "undo"); last = null; note = null; cards = hq.deck(client) } catch (e: Exception) { note = e.message }
+                        }
+                    }.padding(12.dp), style = Body.copy(color = C.accent))
+                }
+            }
+        }
+        val list = cards
+        if (list == null) { if (note == null) Text("Loading ads…", Modifier.padding(top = 20.dp), style = Body.copy(color = C.muted)); return@Column }
+        key(list) {
+            Deck(
+                list.map { it.card() },
+                onVerdict = { card, like ->
+                    val ad = card.real!!
+                    last = null; note = null
+                    scope.launch {
+                        try {
+                            val n = hq.swipe(ad.id, if (like) "like" else "pass")
+                            if (like) note = if (n > 0) "Liked. $n strategist${if (n == 1) " is" else "s are"} briefing it now." else "Liked. No strategist is switched on to brief it."
+                            else { note = "Passed on ${ad.brand}."; last = ad }
+                        } catch (e: Exception) { note = "That swipe didn't reach Growth HQ, so the ad will come back. ${e.message ?: ""}" }
+                    }
+                },
+                onOpen = { card -> val ad = card.real!!; if (ad.type == "video" && ad.media != null) playing = ad.media else Device.link(c, ad.url) },
+                done = { Text("You're through the deck.", style = Title); Text("New ads arrive Monday, Wednesday and Friday morning.", Modifier.padding(top = 8.dp), style = Body.copy(color = C.muted)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun VideoPlayer(url: String, onClose: () -> Unit) {
+    var failed by remember { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(onBack = onClose)
+    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
+        TopBar("Ad", onClose)
+        if (failed) Text("This video isn't available any more.", Modifier.padding(top = 20.dp), style = Body.copy(color = C.muted))
+        else Box(Modifier.weight(1f).fillMaxWidth().padding(bottom = 20.dp), Alignment.Center) {
+            androidx.compose.ui.viewinterop.AndroidView({ ctx ->
+                android.widget.VideoView(ctx).apply {
+                    setVideoURI(android.net.Uri.parse(url))
+                    setMediaController(android.widget.MediaController(ctx).also { it.setAnchorView(this) })
+                    setOnErrorListener { _, _, _ -> failed = true; true }
+                    setOnPreparedListener { start() }
+                }
+            }, onRelease = { it.stopPlayback() })
+        }
+    }
+}
+
+@Composable
+private fun SampleAds(onSignIn: () -> Unit, onBack: () -> Unit) {
     val store = Store(LocalContext.current)
     var saved by remember { mutableStateOf(store.savedAds) }
     var who by remember { mutableStateOf<Who?>(null) }
@@ -74,18 +164,22 @@ fun AdsScreen(onBack: () -> Unit) {
         }
         when {
             showSaved -> SavedAds(sampleAds.filter { it.id in saved }) { saved = saved - it; store.savedAds = saved }
-            !started -> Audience(who, age, { who = it }, { age = it }) { started = true }
+            !started -> Audience(who, age, { who = it }, { age = it }, onSignIn) { started = true }
             else -> Deck(
-                sampleAds.filter { (who == null || who in it.who) && (age == null || age in it.ages) },
-                onSave = { saved = saved + it.id; store.savedAds = saved },
-                onAudience = { started = false },
+                sampleAds.filter { (who == null || who in it.who) && (age == null || age in it.ages) }.map { it.card() },
+                onVerdict = { card, like -> if (like) { saved = saved + card.key; store.savedAds = saved } },
+                done = {
+                    Text("That's all of them.", style = Title)
+                    Text("No endless feed here. Change the audience to see more.", Modifier.padding(top = 8.dp, bottom = 24.dp), style = Body.copy(color = C.muted))
+                    Pill("Change audience", true) { started = false }
+                },
             )
         }
     }
 }
 
 @Composable
-private fun ColumnScope.Audience(who: Who?, age: Age?, onWho: (Who?) -> Unit, onAge: (Age?) -> Unit, onStart: () -> Unit) {
+private fun ColumnScope.Audience(who: Who?, age: Age?, onWho: (Who?) -> Unit, onAge: (Age?) -> Unit, onSignIn: () -> Unit, onStart: () -> Unit) {
     Spacer(Modifier.height(20.dp))
     Text("Who are you selling to?", style = Title)
     Text("You'll see the ads that group would see.", Modifier.padding(top = 8.dp, bottom = 28.dp), style = Body.copy(color = C.muted))
@@ -99,21 +193,19 @@ private fun ColumnScope.Audience(who: Who?, age: Age?, onWho: (Who?) -> Unit, on
         Age.entries.forEach { Pill(it.label, age == it) { onAge(it) } }
     }
     Spacer(Modifier.weight(1f))
-    Text("Sample ads from made-up brands for now.", Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp), style = Small)
+    Text("Sample ads from made-up brands. Connect Growth HQ to swipe real ones.", Modifier.clickable(onClick = onSignIn).padding(vertical = 12.dp), style = Small)
     Pill("Start swiping", true, Modifier.fillMaxWidth().padding(bottom = 20.dp), onStart)
 }
 
 @Composable
-private fun ColumnScope.Deck(ads: List<Ad>, onSave: (Ad) -> Unit, onAudience: () -> Unit) {
+private fun ColumnScope.Deck(ads: List<DeckCard>, onVerdict: (DeckCard, Boolean) -> Unit, onOpen: ((DeckCard) -> Unit)? = null, done: @Composable ColumnScope.() -> Unit) {
     var i by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     val offset = remember(i) { Animatable(Offset.Zero, Offset.VectorConverter) }
     val ad = ads.getOrNull(i)
     if (ad == null) {
         Spacer(Modifier.weight(1f))
-        Text("That's all of them.", style = Title)
-        Text("No endless feed here. Change the audience to see more.", Modifier.padding(top = 8.dp, bottom = 24.dp), style = Body.copy(color = C.muted))
-        Pill("Change audience", true, onClick = onAudience)
+        done()
         Spacer(Modifier.weight(1f))
         return
     }
@@ -123,7 +215,7 @@ private fun ColumnScope.Deck(ads: List<Ad>, onSave: (Ad) -> Unit, onAudience: ()
         leaving = true
         scope.launch {
             offset.animateTo(Offset(if (save) 1500f else -1500f, offset.value.y), tween(220))
-            if (save) onSave(ad)
+            onVerdict(ad, save)
             i++
         }
     }
@@ -145,6 +237,7 @@ private fun ColumnScope.Deck(ads: List<Ad>, onSave: (Ad) -> Unit, onAudience: ()
                     if (!leaving) scope.launch { offset.snapTo(offset.value + drag) }
                 }
             },
+            onOpen,
         )
     }
     Row(Modifier.fillMaxWidth().padding(vertical = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -155,18 +248,29 @@ private fun ColumnScope.Deck(ads: List<Ad>, onSave: (Ad) -> Unit, onAudience: ()
 }
 
 @Composable
-private fun AdCard(ad: Ad, modifier: Modifier) = Column(
-    modifier.fillMaxSize().clip(RoundedCornerShape(32.dp)).background(Brush.verticalGradient(listOf(Color(ad.from), Color(ad.to)))).padding(26.dp),
+private fun AdCard(ad: DeckCard, modifier: Modifier, onOpen: ((DeckCard) -> Unit)? = null) = Column(
+    modifier.fillMaxSize().clip(RoundedCornerShape(32.dp)).background(Brush.verticalGradient(listOf(Color(ad.from), Color(ad.to)))),
 ) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(ad.brand, style = Heading)
-        Text(ad.format, style = Small.copy(fontSize = 14.sp, color = C.ink))
+    if (ad.real?.hasThumb == true) Box(Modifier.weight(1f).fillMaxWidth()) {
+        HqImage("/api/swipes/${ad.real.id}/thumb", "The ad from ${ad.brand}", Modifier.fillMaxSize(), androidx.compose.ui.layout.ContentScale.Fit)
+        if (onOpen != null) Box(Modifier.align(Alignment.BottomEnd).padding(16.dp)) { RoundButton(if (ad.real.type == "video") Icons.PLAY else Icons.NEXT, "Open ad", size = 56.dp) { onOpen(ad) } }
     }
-    Spacer(Modifier.weight(1f))
-    Text(ad.hook, style = Title.copy(fontSize = 34.sp, lineHeight = 39.sp))
-    Spacer(Modifier.weight(1f))
-    Text("Why it works", style = Small.copy(color = C.ink.copy(alpha = 0.75f)))
-    Text(ad.why, Modifier.padding(top = 4.dp), style = Body)
+    Column(if (ad.real?.hasThumb == true) Modifier.padding(22.dp) else Modifier.weight(1f).padding(26.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(ad.brand, Modifier.weight(1f), style = Heading)
+            Text(ad.format, Modifier.padding(start = 10.dp), style = Small.copy(fontSize = 14.sp, color = C.ink))
+        }
+        if (ad.real?.hasThumb == true) Text(ad.hook, Modifier.padding(vertical = 8.dp), style = Heading, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        else {
+            Spacer(Modifier.weight(1f))
+            Text(ad.hook, style = Title.copy(fontSize = 34.sp, lineHeight = 39.sp), maxLines = 6, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Spacer(Modifier.weight(1f))
+        }
+        if (ad.why.isNotEmpty()) {
+            Text("Why it works", style = Small.copy(color = C.ink.copy(alpha = 0.75f)))
+            Text(ad.why, Modifier.padding(top = 4.dp), style = if (ad.real != null) Body.copy(fontSize = 15.sp, lineHeight = 21.sp) else Body, maxLines = 4, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+    }
 }
 
 @Composable
@@ -255,7 +359,6 @@ fun SearchScreen(refresh: Int, open: (AppEntry) -> Unit, onBack: () -> Unit) {
     val c = LocalContext.current
     var q by remember { mutableStateOf("") }
     var controlled by remember(refresh) { mutableStateOf(Device.inControl(c)) }
-    var confirm by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
         TopBar("Everything on this phone", onBack)
         BasicTextField(
@@ -278,15 +381,39 @@ fun SearchScreen(refresh: Int, open: (AppEntry) -> Unit, onBack: () -> Unit) {
                         Text(app.name, Modifier.padding(start = 16.dp), style = Body.copy(fontSize = 17.sp))
                     }
                 }
-                if (q.isEmpty()) {
-                    Text(if (controlled) "Doomless controls this phone. Feed apps are hidden." else "Test mode: Doomless doesn't control this phone yet, so feed apps aren't blocked.", Modifier.padding(top = 20.dp, bottom = 12.dp), style = Small)
-                    if (controlled) Pill(if (confirm) "Tap again to release this phone" else "Release control (test only)", false, Modifier.padding(bottom = 20.dp)) {
-                        if (confirm) { Device.release(c); controlled = Device.inControl(c); confirm = false } else confirm = true
-                    }
-                }
+                if (q.isEmpty()) PhoneControls(controlled) { controlled = Device.inControl(c) }
             }
         }
     }
+}
+
+@Composable
+private fun PhoneControls(controlled: Boolean, onChange: () -> Unit) {
+    val c = LocalContext.current
+    var confirm by remember { mutableStateOf(false) }
+    var locked by remember { mutableStateOf(Device.storeLocked(c)) }
+    var chrome by remember { mutableStateOf(Device.chromeOut(c)) }
+    Text("This phone", Modifier.padding(top = 26.dp, bottom = 6.dp), style = Heading)
+    if (!controlled) return Text("Test mode: Doomless doesn't control this phone yet, so nothing is blocked.", Modifier.padding(bottom = 20.dp), style = Small)
+    Text("Doomless controls this phone. Feed apps and browsers are off.", style = Small)
+    Control(if (locked) "App store locked" else "App store open", if (locked) "Nothing can be installed or updated until you unlock it." else "Lock it once your apps are on.", if (locked) "Unlock" else "Lock") {
+        Device.lockStore(c, !locked); locked = Device.storeLocked(c)
+    }
+    Control(if (chrome) "Chrome is out for 15 minutes" else "No browser", if (chrome) "Finish signing in, then put it away." else "Some apps only sign in through Chrome.", if (chrome) "Put away" else "Lend Chrome") {
+        if (chrome) Device.lendChrome(c, 0) else Device.lendChrome(c, 15)
+        chrome = Device.chromeOut(c)
+        if (chrome) runCatching { c.startActivity(c.packageManager.getLaunchIntentForPackage("com.android.chrome")) }
+    }
+    if (Hq(c).signedIn) { var on by remember { mutableStateOf(true) }; if (on) Control("Growth HQ connected", "Results, ads and approvals come from it.", "Sign out") { Hq(c).signOut(); on = false } }
+    Pill(if (confirm) "Tap again to release this phone" else "Release control (test only)", false, Modifier.padding(vertical = 20.dp)) {
+        if (confirm) { Device.release(c); onChange(); confirm = false } else confirm = true
+    }
+}
+
+@Composable
+private fun Control(name: String, line: String, action: String, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.weight(1f).padding(end = 12.dp)) { Text(name, style = Body); Text(line, style = Small) }
+    Pill(action, false, onClick = onClick)
 }
 
 @Composable
@@ -296,9 +423,9 @@ fun MissingApp(app: AppEntry, onClose: () -> Unit) {
     Box(Modifier.fillMaxSize().background(C.bg.copy(alpha = 0.8f)).clickable(onClick = onClose), Alignment.BottomCenter) {
         Card(Modifier.padding(16.dp).clickable(enabled = false) {}) {
             Text("${app.name} isn't on this phone yet", style = Heading)
-            Text(if (failed) "There's no app store on this phone to install it from." else "Install it once during set-up. Phones you sell will come with it.", Modifier.padding(top = 6.dp, bottom = 18.dp), style = Body.copy(color = C.muted))
+            Text(if (Device.storeLocked(c)) "The app store is locked. Unlock it from the search button first." else if (failed) "There's no app store on this phone to install it from." else "Install it once during set-up. Phones you sell will come with it.", Modifier.padding(top = 6.dp, bottom = 18.dp), style = Body.copy(color = C.muted))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (!failed) Pill("Install", true) { if (Device.install(c, app)) onClose() else failed = true }
+                if (!failed && !Device.storeLocked(c)) Pill("Install", true) { if (Device.install(c, app)) onClose() else failed = true }
                 Pill("Close", false, onClick = onClose)
             }
         }

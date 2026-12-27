@@ -22,6 +22,13 @@ object Icons {
     const val SETTINGS = "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"
     const val BACK = "M15 5l-7 7 7 7"
     const val CROSS = "M6 6l12 12M18 6L6 18"
+    const val DASHBOARD = "M4 20V11M10 20V4M16 20v-6M22 20H2"
+    const val INBOX = "M4 13l3-8h10l3 8v6H4zM4 13h5l1 3h4l1-3h5"
+    const val CHECK = "M5 12l5 5 9-10"
+    const val BRIEF = "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v2M12 21v2M1 12h2M21 12h2M4 4l1.500 1.500M18.500 18.500L20 20M4 20l1.500-1.500M18.500 5.500L20 4"
+    const val PLAY = "M8 5l11 7-11 7z"
+    const val NEXT = "M9 5l7 7-7 7"
+    const val QR = "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"
     const val SAVE = "M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"
 }
 
@@ -41,10 +48,40 @@ object Catalog {
         AppEntry("Messages", Icons.WHATSAPP, listOf("com.google.android.apps.messaging")),
         AppEntry("Calendar", Icons.CALENDAR, listOf("com.google.android.calendar", "com.android.calendar")),
         AppEntry("Maps", Icons.MAPS, listOf("com.google.android.apps.maps")),
-        AppEntry("Browser", Icons.BROWSER, listOf("com.android.chrome")),
         AppEntry("Settings", Icons.SETTINGS, listOf("com.android.settings")),
     )
     val searchable = listOf(email, slack, whatsapp) + ais + utilities
+
+    /** Growth HQ clients shown on the phone, in this order. Add an id here to show another one. */
+    val clients = listOf("nu-mind", "hunter-gather")
+
+    /** Whose notifications land in the unified inbox. */
+    val inboxApps = mapOf(
+        "com.whatsapp" to "WhatsApp", "com.whatsapp.w4b" to "WhatsApp", "com.Slack" to "Slack",
+        "com.google.android.gm" to "Email", "com.google.android.apps.messaging" to "Messages",
+    )
+
+    /** There is no browser on a Doomless phone. Links open in LinkActivity instead. */
+    val browsers = listOf(
+        "com.android.chrome", "com.chrome.beta", "org.mozilla.firefox", "com.opera.browser", "com.opera.mini.native",
+        "com.brave.browser", "com.microsoft.emmx", "com.duckduckgo.mobile.android", "com.sec.android.app.sbrowser", "com.vivaldi.browser",
+    )
+
+    /** Feed websites. A link to one opens that single page and nothing else; a domain covers everything under it. */
+    val blockedSites = listOf(
+        "instagram.com", "tiktok.com", "youtube.com", "youtu.be", "twitter.com", "x.com", "facebook.com", "fb.com",
+        "reddit.com", "snapchat.com", "pinterest.com", "threads.net", "threads.com",
+    )
+
+    /** The parts of those sites a business needs: ads managers, sign-in and creator tools. */
+    val allowedSites = listOf(
+        "business.facebook.com", "adsmanager.facebook.com", "developers.facebook.com", "facebook.com/ads",
+        "facebook.com/adsmanager", "facebook.com/business", "facebook.com/login", "facebook.com/login.php",
+        "facebook.com/checkpoint", "facebook.com/two_step_verification", "facebook.com/dialog", "facebook.com/privacy/consent",
+        "ads.tiktok.com", "business.tiktok.com", "seller.tiktok.com", "seller-uk.tiktok.com",
+        "studio.youtube.com", "accounts.youtube.com", "ads.x.com", "ads.twitter.com", "ads.reddit.com",
+        "ads.snapchat.com", "ads.pinterest.com", "business.pinterest.com",
+    )
 
     /** Hidden as soon as Doomless controls the phone, including ones that ship with a Pixel. */
     val feeds = listOf(

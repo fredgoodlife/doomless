@@ -28,12 +28,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
-enum class Screen { Home, Ads, Video, Search }
+enum class Screen { Home, SignIn, Inbox, Ads, Video, Approvals, Brief, Search }
 
 class MainActivity : ComponentActivity() {
     /** Changes whenever the user comes back or an app is added, so icons and events refresh. */
     private var refresh by mutableIntStateOf(0)
     private var homePresses by mutableIntStateOf(0)
+    private var brief by mutableStateOf(false)
 
     private val packages = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
@@ -50,7 +51,9 @@ class MainActivity : ComponentActivity() {
             addAction(Intent.ACTION_PACKAGE_REMOVED)
             addDataScheme("package")
         })
-        setContent { App(refresh, homePresses) }
+        CheckJob.schedule(this)
+        brief = intent.getBooleanExtra("brief", false)
+        setContent { App(refresh, homePresses, brief) { brief = false } }
     }
 
     override fun onResume() {
@@ -62,6 +65,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) homePresses++
+        if (intent.getBooleanExtra("brief", false)) brief = true
     }
 
     override fun onDestroy() {
@@ -71,12 +75,14 @@ class MainActivity : ComponentActivity() {
 }
 
 private val tabs = listOf(
-    "Widgets" to Icons.WIDGETS, "Goals" to Icons.GOALS, "Business" to Icons.BUSINESS, "Content" to Icons.CONTENT,
+    "Dashboard" to Icons.DASHBOARD, "Goals" to Icons.GOALS, "Business" to Icons.BUSINESS,
 )
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
-fun App(refresh: Int, homePresses: Int) {
+fun App(refresh: Int, homePresses: Int, brief: Boolean, onBriefShown: () -> Unit) {
+    var picture by remember { mutableStateOf<java.io.File?>(null) }
+    var boards by remember { mutableIntStateOf(0) }
     var screen by remember { mutableStateOf(Screen.Home) }
     var missing by remember { mutableStateOf<AppEntry?>(null) }
     val pager = rememberPagerState { tabs.size }
@@ -86,8 +92,9 @@ fun App(refresh: Int, homePresses: Int) {
     val open: (AppEntry) -> Unit = { if (!Device.open(context, it)) missing = it }
 
     LaunchedEffect(homePresses) {
-        if (homePresses > 0) { missing = null; screen = Screen.Home; pager.scrollToPage(0) }
+        if (homePresses > 0) { missing = null; picture = null; screen = Screen.Home; pager.scrollToPage(0) }
     }
+    LaunchedEffect(brief) { if (brief) { screen = Screen.Brief; onBriefShown() } }
     LaunchedEffect(pager.currentPage) { focus.clearFocus() }
     // A home screen has nowhere to go back to.
     BackHandler { if (screen != Screen.Home) screen = Screen.Home }
@@ -97,10 +104,9 @@ fun App(refresh: Int, homePresses: Int) {
             Screen.Home -> Column(Modifier.fillMaxSize()) {
                 HorizontalPager(pager, Modifier.weight(1f)) { page ->
                     when (page) {
-                        0 -> WidgetsTab(refresh)
-                        1 -> GoalsTab()
-                        2 -> key(refresh) { BusinessTab(open) }
-                        else -> ContentTab(onAds = { screen = Screen.Ads }, onVideo = { screen = Screen.Video })
+                        0 -> DashboardTab(refresh) { screen = Screen.SignIn }
+                        1 -> GoalsTab({ picture = it }, boards)
+                        else -> BusinessTab(refresh, open) { screen = it }
                     }
                 }
                 if (!WindowInsets.isImeVisible) TabBar(
@@ -109,10 +115,15 @@ fun App(refresh: Int, homePresses: Int) {
                     onSearch = { screen = Screen.Search },
                 )
             }
-            Screen.Ads -> AdsScreen { screen = Screen.Home }
+            Screen.SignIn -> SignInScreen({ screen = Screen.Home }) { screen = Screen.Home }
+            Screen.Inbox -> InboxScreen(refresh) { screen = Screen.Home }
+            Screen.Approvals -> ApprovalsScreen({ screen = Screen.SignIn }) { screen = Screen.Home }
+            Screen.Brief -> BriefScreen({ screen = it }) { screen = Screen.Home }
+            Screen.Ads -> AdsScreen({ screen = Screen.SignIn }) { screen = Screen.Home }
             Screen.Video -> VideoScreen { screen = Screen.Home }
             Screen.Search -> SearchScreen(refresh, open) { screen = Screen.Home }
         }
+        picture?.let { f -> Box(Modifier.fillMaxSize().background(C.bg)) { PictureScreen(f) { picture = null; boards++ } } }
         missing?.let { MissingApp(it) { missing = null } }
     }
 }
