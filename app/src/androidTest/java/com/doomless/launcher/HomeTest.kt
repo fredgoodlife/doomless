@@ -100,7 +100,10 @@ class HomeTest {
     @Test fun b1_goalsAndBoardFromWords() {
         text("Goals").click(); text("Vision"); shot("2-goals-empty")
         text("Create one for me").click(); part("Write your vision")
-        type("Vision", "A calm business that runs without me"); closeKeyboard()
+        type("Vision", "A calm business that runs without me")
+        // The first typing of the run waits for a cold keyboard to catch up; every letter has to arrive.
+        repeat(60) { if (Store(c).text("vision") != "A calm business that runs without me") Thread.sleep(1000) }
+        assertEquals("A calm business that runs without me", Store(c).text("vision")); closeKeyboard()
         type("Goal 1", "Ten clients we love"); closeKeyboard()
         launch(); text("Goals").click()
         text("A calm business that runs without me")
