@@ -75,7 +75,7 @@ fun SignInScreen(onBack: () -> Unit, onDone: () -> Unit) {
             scope.launch {
                 problem = Hq(c).signIn(url, password)
                 busy = false
-                if (problem == null) onDone()
+                if (problem == null) onDone() else if (problem == "Wrong password") password = ""
             }
         }
         Text("The phone keeps the sign-in, not the password. It lasts 60 days.", Modifier.padding(top = 14.dp), style = Small)

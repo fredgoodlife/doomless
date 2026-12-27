@@ -399,6 +399,9 @@ private fun PhoneControls(controlled: Boolean, onChange: () -> Unit) {
         Device.lockStore(c, !locked); locked = Device.storeLocked(c)
     }
     Control("No browser", "Links open in a locked page. Sign-ins get their own window.", null) {}
+    var links by remember { mutableStateOf(Device.getsLinks(c)) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { links = Device.getsLinks(c) }
+    if (!links) Control("Links from other apps don't open here", "Choose Doomless once, and they will.", "Fix") { ask.launch(Device.askForLinks(c)) }
     if (!Device.hasScreenLock(c)) Control("No screen lock", "Work email and calendars won't sync without one.", "Set one") { Device.setScreenLock(c) }
     if (Hq(c).signedIn) { var on by remember { mutableStateOf(true) }; if (on) Control("Growth HQ connected", "Results, ads and approvals come from it.", "Sign out") { Hq(c).signOut(); on = false } }
     Pill(if (confirm) "Tap again to release this phone" else "Release control (test only)", false, Modifier.padding(vertical = 20.dp)) {

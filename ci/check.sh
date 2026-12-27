@@ -16,6 +16,7 @@ adb shell settings put global hide_error_dialogs 1
 sleep 90
 python3 ci/growth-hq/server.py & HQ=$!
 adb reverse tcp:8787 tcp:8787
+adb shell cmd role add-role-holder android.app.role.BROWSER $PKG
 adb shell cmd notification allow_listener $PKG/$PKG.InboxService
 # One calendar entry, three days from now at 10:00.
 CAL="content://com.android.calendar/calendars?caller_is_syncadapter=true&account_name=check&account_type=LOCAL"

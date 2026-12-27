@@ -31,10 +31,12 @@ and a USB-C cable. The phone must have **no Google account on it yet**.
 4. Press Home on the phone and choose **Doomless → Always**.
 5. Now add your Google account, then tap Slack, WhatsApp and the AIs to install them.
 
-Then let the unified inbox read notifications (or do it later from the Inbox screen):
+Then let the unified inbox read notifications, and let links from other apps open in Doomless
+(both can also be done on the phone later):
 
 ```
 adb shell cmd notification allow_listener com.doomless.launcher/com.doomless.launcher.InboxService
+adb shell cmd role add-role-holder android.app.role.BROWSER com.doomless.launcher
 ```
 
 **To update** a phone that already runs Doomless: `adb install -r doomless.apk`. Unlock the app store first if it's locked.

@@ -52,7 +52,7 @@ class HomeTest {
     private fun shot(name: String) { Thread.sleep(900); d.takeScreenshot(File(c.getExternalFilesDir("shots"), "$name.png")) }
     private fun type(field: String, words: String) {
         desc(field).click(); Thread.sleep(1500)
-        d.executeShellCommand("input text ${words.replace(" ", "%s")}"); Thread.sleep(1000)
+        d.executeShellCommand("input text ${words.replace(" ", "%s")}"); Thread.sleep(1500L + words.length * 150)
     }
     private fun closeKeyboard() {
         Thread.sleep(500)
@@ -128,10 +128,10 @@ class HomeTest {
         desc("Back").click(); text("Priya"); nm.cancelAll()
     }
     @Test fun d1_signInAndResults() {
-        text("Connect Growth HQ").click(); desc("Growth HQ address").click(); Thread.sleep(800)
-        d.executeShellCommand("input keycombination 113 29"); type("Growth HQ address", "http://localhost:8787"); closeKeyboard()
+        Store(c).hqUrl = "http://localhost:8787"
+        text("Connect Growth HQ").click(); desc("Growth HQ address")
         type("Password", "wrong"); closeKeyboard(); shot("1-sign-in"); d.findObjects(By.text("Sign in")).last().click(); text("Wrong password")
-        desc("Password").click(); d.executeShellCommand("input keycombination 113 29"); type("Password", "check"); closeKeyboard(); d.findObjects(By.text("Sign in")).last().click()
+        type("Password", "check"); closeKeyboard(); d.findObjects(By.text("Sign in")).last().click()
         text("Nu Mind Wellness"); shot("1-dashboard")
         down(); down(); part("Store sales aren't reaching"); text("Hunter & Gather"); part("£26.82"); text("Watch"); shot("1-dashboard-results")
         assertFalse("Only the two clients", d.hasObject(By.text("Swanwick Sleep")))
@@ -156,8 +156,8 @@ class HomeTest {
         val nm = c.getSystemService(NotificationManager::class.java)
         Store(c).lights = JSONObject().put("hunter-gather", "green").put("nu-mind", "green").toString(); Store(c).briefedOn = ""
         runBlocking { CheckJob.run(c, LocalTime.of(8, 0)) }; Thread.sleep(1500)
-        val titles = nm.activeNotifications.map { it.notification.extras.getString(Notification.EXTRA_TITLE) }
-        assertTrue("$titles", "Hunter & Gather: watch" in titles && "Your morning brief" in titles && titles.none { it!!.startsWith("Nu Mind") })
+        val titles = nm.activeNotifications.mapNotNull { it.notification.extras.getString(Notification.EXTRA_TITLE) }
+        assertTrue("$titles", "Hunter & Gather: watch" in titles && "Your morning brief" in titles && titles.none { it.startsWith("Nu Mind") })
         nm.cancelAll(); runBlocking { CheckJob.run(c, LocalTime.of(9, 0)) }; Thread.sleep(1000)
         assertTrue("Says nothing twice", nm.activeNotifications.isEmpty())
     }
@@ -168,7 +168,7 @@ class HomeTest {
         text("Business").click(); text("Video Editor").click()
         type("Describe the edit", "15 seconds, fast cuts"); closeKeyboard(); text("Save draft").click(); text("UGC · 0 clips")
     }
-    @Test fun h2_scannerOpens() { text("Business").click(); down(); text("Scan QR").click(); text("Point at a QR code"); d.pressBack(); text("Business") }
+    @Test fun h2_scannerOpens() { text("Business").click(); text("Scan QR"); Thread.sleep(1000); text("Scan QR").click(); text("Point at a QR code"); d.pressBack(); text("Business") }
     @Test fun i1_blocking() {
         assertTrue("Doomless controls the phone", Device.inControl(c)); Thread.sleep(1500)
         fun there(p: String) = c.packageManager.getLaunchIntentForPackage(p) != null

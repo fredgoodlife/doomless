@@ -1,6 +1,7 @@
 package com.doomless.launcher
 
 import android.app.KeyguardManager
+import android.app.role.RoleManager
 import android.app.admin.DeviceAdminReceiver
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
@@ -76,6 +77,10 @@ object Device {
             }))
         }, 1500)
     }
+
+    /** Links from other apps only come to Doomless when it holds Android's browser role, which the owner grants once. */
+    fun getsLinks(c: Context) = c.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_BROWSER)
+    fun askForLinks(c: Context): Intent = c.getSystemService(RoleManager::class.java).createRequestRoleIntent(RoleManager.ROLE_BROWSER)
 
     fun hasScreenLock(c: Context) = c.getSystemService(KeyguardManager::class.java).isDeviceSecure
     fun setScreenLock(c: Context) = start(c, Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD)) || start(c, Intent(Settings.ACTION_SECURITY_SETTINGS))
