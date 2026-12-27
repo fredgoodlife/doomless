@@ -172,16 +172,22 @@ class HomeTest {
     @Test fun i1_blocking() {
         assertTrue("Doomless controls the phone", Device.inControl(c)); Thread.sleep(1500)
         fun there(p: String) = c.packageManager.getLaunchIntentForPackage(p) != null
-        assertFalse("YouTube is hidden", there("com.google.android.youtube")); assertFalse("Chrome is hidden", there("com.android.chrome"))
+        assertFalse("YouTube is hidden", there("com.google.android.youtube"))
         assertTrue("Settings still opens", there("com.android.settings"))
         val web = c.packageManager.resolveActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.org")).addCategory(Intent.CATEGORY_BROWSABLE), 0)
         assertEquals("Links open in Doomless", LinkActivity::class.java.name, web?.activityInfo?.name)
-        Device.lendChrome(c, 1); val hadChrome = d.executeShellCommand("pm list packages -u com.android.chrome").contains("chrome")
-        if (hadChrome) assertTrue("Chrome can be lent", there("com.android.chrome"))
-        Device.lendChrome(c, 0); assertFalse(there("com.android.chrome"))
         desc("Search").click(); text("Phone"); assertFalse(d.hasObject(By.text("Browser"))); shot("9-search")
         repeat(4) { down() }; text("Lock").click(); text("App store locked"); assertTrue(Device.storeLocked(c)); shot("9-controls")
-        text("Unlock").click(); text("App store open"); assertFalse(Device.storeLocked(c))
+        text("Unlock").click(); text("App store open"); assertFalse(Device.storeLocked(c)); text("No screen lock")
+    }
+    /** Google sign-in moves to Chrome's window, which opens the site being signed in to and nothing else. */
+    @Test fun j1_signInWindow() {
+        assumeTrue("Chrome is on this phone", c.packageManager.getLaunchIntentForPackage("com.android.chrome") != null)
+        c.startActivity(Intent(c, LinkActivity::class.java).setData(Uri.parse("http://localhost:8787/page/first")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        text("Sign in with Google").click(); text("Continue with Google"); shot("5-google"); text("Continue with Google").click()
+        assertTrue("Chrome opened", d.wait(Until.hasObject(By.pkg("com.android.chrome")), 25000))
+        Thread.sleep(6000); shot("5-sign-in-window"); text("First page")
+        text("Somewhere else").click(); Thread.sleep(4000); shot("5-sign-in-blocked"); assertTrue("Other sites are blocked", d.hasObject(By.textContains("blocked")) || d.hasObject(By.textContains("BLOCKED")))
     }
     @Test fun i2_linkRules() {
         fun u(s: String) = Uri.parse(s)
@@ -191,6 +197,7 @@ class HomeTest {
         assertFalse(go("https://youtube.com/shorts/1", "https://youtube.com/shorts/2"))
         listOf("https://www.instagram.com/", "https://m.youtube.com", "https://www.google.com/search?q=x", "https://google.com", "https://duckduckgo.com/?q=a").forEach { assertTrue(it, LinkRules.refused(u(it))) }
         listOf("https://docs.google.com/document/d/1", "https://www.facebook.com/ads/library/?id=1", "https://business.facebook.com/", "https://www.tiktok.com/@a/video/1").forEach { assertFalse(it, LinkRules.refused(u(it))) }
+        assertTrue(LinkRules.signInWindow(u("https://acme.slack.com/signin"))); assertTrue(go("https://app.brand.com/", "https://login.microsoftonline.com/x")); assertFalse(go("https://www.instagram.com/p/a", "https://www.facebook.com/login"))
         assertEquals(listOf("https://a.com/x?y=1", "http://b.co"), LinkRules.find("See https://a.com/x?y=1, or (http://b.co)."))
     }
 }

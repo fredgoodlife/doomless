@@ -9,7 +9,7 @@ The smarter phone for entrepreneurs: a home screen that replaces the standard on
 | **Business** | Unified inbox, Email, Slack, WhatsApp, Claude, ChatGPT, Gemini, Ads Tinder, Video Editor, Approvals, Morning brief, Camera, Scan QR |
 
 There is no browser. Links and QR codes open in one locked page that can't leave its website, and a link to a
-feed opens that single post only. Phone, Maps, Settings and the phone's own controls are behind the search button.
+feed opens that single post only. Chrome stays installed without an icon, as a sign-in window that can open sign-in pages only. Phone, Maps, Settings and the phone's own controls are behind the search button.
 Which apps, clients and websites are allowed is set in `app/src/main/java/com/doomless/launcher/Catalog.kt`.
 
 ## Install on the Pixel

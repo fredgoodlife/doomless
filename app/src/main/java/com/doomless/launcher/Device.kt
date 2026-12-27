@@ -1,5 +1,6 @@
 package com.doomless.launcher
 
+import android.app.KeyguardManager
 import android.app.admin.DeviceAdminReceiver
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
@@ -9,7 +10,10 @@ import android.content.IntentFilter
 import android.Manifest
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.UserManager
+import android.provider.Settings
 import android.provider.MediaStore
 import org.json.JSONArray
 
@@ -25,16 +29,9 @@ object Device {
     fun enforce(c: Context) {
         if (!inControl(c)) return
         Catalog.feeds.forEach { hide(c, it, true) }
-        val chrome = chromeOut(c)
-        Catalog.browsers.forEach { hide(c, it, !(chrome && it == BROWSER)) }
-        preferOurs(c, links = !chrome)
-        // For the minutes Chrome is out, feed websites stay blocked in it.
-        runCatching {
-            dpm(c).setApplicationRestrictions(admin(c), BROWSER, Bundle().apply {
-                putString("URLBlocklist", JSONArray(Catalog.blockedSites).toString())
-                putString("URLAllowlist", JSONArray(Catalog.allowedSites).toString())
-            })
-        }
+        Catalog.browsers.forEach { hide(c, it, true) }
+        preferOurs(c)
+        runCatching { dpm(c).setApplicationRestrictions(admin(c), BROWSER, signInOnly(c)) }
         listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.CAMERA).forEach {
             runCatching { dpm(c).setPermissionGrantState(admin(c), c.packageName, it, DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED) }
         }
@@ -48,15 +45,46 @@ object Device {
         else dpm(c).clearUserRestriction(admin(c), UserManager.DISALLOW_INSTALL_APPS)
     }
 
-    /** Some apps only sign in through a real browser, so Chrome can come out for a few minutes. */
-    fun chromeOut(c: Context) = System.currentTimeMillis() < Store(c).chromeUntil
-    fun lendChrome(c: Context, minutes: Int) { Store(c).chromeUntil = System.currentTimeMillis() + minutes * 60_000L; enforce(c) }
+    /** Chrome may open the sign-in pages, plus the one site being signed in to for the next 15 minutes. */
+    private fun signInOnly(c: Context) = Bundle().apply {
+        val store = Store(c)
+        val now = if (System.currentTimeMillis() < store.signInUntil) store.signInSites else emptySet()
+        putString("URLBlocklist", JSONArray(listOf("http://*", "https://*")).toString())
+        putString("URLAllowlist", JSONArray(Catalog.signInWindow + now).toString())
+        putBoolean("DefaultSearchProviderEnabled", false)
+        putBoolean("SearchSuggestEnabled", false)
+        putBoolean("NTPContentSuggestionsEnabled", false)
+        putInt("IncognitoModeAvailability", 1)
+        putInt("TosDialogBehavior", 2)
+    }
 
-    private fun preferOurs(c: Context, links: Boolean) = runCatching {
+    /** Opens a page that needs a real browser to sign in, in Chrome's locked sign-in window. */
+    fun signInWindow(c: Context, url: Uri) {
+        val back = listOf("redirect_uri", "continue", "redirect_url").mapNotNull { k -> runCatching { url.getQueryParameter(k) }.getOrNull() }
+            .map { Uri.parse(it) }.filter { it.scheme in listOf("http", "https") && !LinkRules.feed(it) && !LinkRules.refused(it) }
+        Store(c).apply {
+            signInSites = (back + url).filter { !LinkRules.feed(it) }.map { LinkRules.site(it.host) }.filter { it.isNotEmpty() && !it.startsWith("google.") }.toSet()
+            signInUntil = System.currentTimeMillis() + 15 * 60_000L
+        }
+        enforce(c)
+        // Chrome needs a moment to pick up the new rules.
+        Handler(Looper.getMainLooper()).postDelayed({
+            start(c.applicationContext, Intent(Intent.ACTION_VIEW, url).setPackage(BROWSER).putExtras(Bundle().apply {
+                putBinder("android.support.customtabs.extra.SESSION", null)
+                putInt("android.support.customtabs.extra.TOOLBAR_COLOR", 0xFF0B0C0E.toInt())
+                putInt("androidx.browser.customtabs.extra.SHARE_STATE", 2)
+            }))
+        }, 1500)
+    }
+
+    fun hasScreenLock(c: Context) = c.getSystemService(KeyguardManager::class.java).isDeviceSecure
+    fun setScreenLock(c: Context) = start(c, Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD)) || start(c, Intent(Settings.ACTION_SECURITY_SETTINGS))
+
+    private fun preferOurs(c: Context) = runCatching {
         val d = dpm(c); val a = admin(c)
         d.clearPackagePersistentPreferredActivities(a, c.packageName)
         d.addPersistentPreferredActivity(a, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME); addCategory(Intent.CATEGORY_DEFAULT) }, ComponentName(c, MainActivity::class.java))
-        if (links) listOf("http", "https").forEach { scheme ->
+        listOf("http", "https").forEach { scheme ->
             d.addPersistentPreferredActivity(a, IntentFilter(Intent.ACTION_VIEW).apply { addCategory(Intent.CATEGORY_DEFAULT); addCategory(Intent.CATEGORY_BROWSABLE); addDataScheme(scheme) }, ComponentName(c, LinkActivity::class.java))
         }
     }

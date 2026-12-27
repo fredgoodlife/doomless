@@ -392,18 +392,14 @@ private fun PhoneControls(controlled: Boolean, onChange: () -> Unit) {
     val c = LocalContext.current
     var confirm by remember { mutableStateOf(false) }
     var locked by remember { mutableStateOf(Device.storeLocked(c)) }
-    var chrome by remember { mutableStateOf(Device.chromeOut(c)) }
     Text("This phone", Modifier.padding(top = 26.dp, bottom = 6.dp), style = Heading)
     if (!controlled) return Text("Test mode: Doomless doesn't control this phone yet, so nothing is blocked.", Modifier.padding(bottom = 20.dp), style = Small)
     Text("Doomless controls this phone. Feed apps and browsers are off.", style = Small)
     Control(if (locked) "App store locked" else "App store open", if (locked) "Nothing can be installed or updated until you unlock it." else "Lock it once your apps are on.", if (locked) "Unlock" else "Lock") {
         Device.lockStore(c, !locked); locked = Device.storeLocked(c)
     }
-    Control(if (chrome) "Chrome is out for 15 minutes" else "No browser", if (chrome) "Finish signing in, then put it away." else "Some apps only sign in through Chrome.", if (chrome) "Put away" else "Lend Chrome") {
-        if (chrome) Device.lendChrome(c, 0) else Device.lendChrome(c, 15)
-        chrome = Device.chromeOut(c)
-        if (chrome) runCatching { c.startActivity(c.packageManager.getLaunchIntentForPackage("com.android.chrome")) }
-    }
+    Control("No browser", "Links open in a locked page. Sign-ins get their own window.", null) {}
+    if (!Device.hasScreenLock(c)) Control("No screen lock", "Work email and calendars won't sync without one.", "Set one") { Device.setScreenLock(c) }
     if (Hq(c).signedIn) { var on by remember { mutableStateOf(true) }; if (on) Control("Growth HQ connected", "Results, ads and approvals come from it.", "Sign out") { Hq(c).signOut(); on = false } }
     Pill(if (confirm) "Tap again to release this phone" else "Release control (test only)", false, Modifier.padding(vertical = 20.dp)) {
         if (confirm) { Device.release(c); onChange(); confirm = false } else confirm = true
@@ -411,9 +407,9 @@ private fun PhoneControls(controlled: Boolean, onChange: () -> Unit) {
 }
 
 @Composable
-private fun Control(name: String, line: String, action: String, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun Control(name: String, line: String, action: String?, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
     Column(Modifier.weight(1f).padding(end = 12.dp)) { Text(name, style = Body); Text(line, style = Small) }
-    Pill(action, false, onClick = onClick)
+    if (action != null) Pill(action, false, onClick = onClick)
 }
 
 @Composable

@@ -36,9 +36,11 @@ object LinkRules {
     }
     private fun google(site: String) = site.startsWith("google.")
     fun feed(uri: Uri) = site(uri.host) in Catalog.blockedSites && !allowedPart(uri)
-    private fun allowedPart(uri: Uri): Boolean {
+    fun signInWindow(uri: Uri) = matches(uri, Catalog.signInWindow)
+    private fun allowedPart(uri: Uri) = matches(uri, Catalog.allowedSites)
+    private fun matches(uri: Uri, rules: List<String>): Boolean {
         val host = uri.host.orEmpty().lowercase()
-        return Catalog.allowedSites.any { rule ->
+        return rules.any { rule ->
             val h = rule.substringBefore('/'); val path = rule.substringAfter('/', "")
             (host == h || host.endsWith(".$h")) && (path.isEmpty() || uri.path.orEmpty().trimStart('/').let { it == path || it.startsWith("$path/") })
         }
@@ -55,6 +57,7 @@ object LinkRules {
     /** May the page opened as [home] go on to [next]? The same website, and for a feed only the same page. */
     fun mayFollow(home: Uri, next: Uri): Boolean {
         if (refused(next)) return false
+        if (!feed(home) && matches(next, Catalog.signInServices)) return true
         if (feed(home)) return site(home.host) == site(next.host) && home.path.orEmpty().trimEnd('/') == next.path.orEmpty().trimEnd('/')
         if (google(site(home.host))) return next.host == home.host || next.host == "accounts.google.com"
         return site(home.host) == site(next.host) && !feed(next)
@@ -70,13 +73,18 @@ class LinkActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(AColor.TRANSPARENT), SystemBarStyle.dark(AColor.TRANSPARENT))
-        link = intent.data
+        show(intent)
         setContent {
             val l = link
             if (l == null || l.scheme?.lowercase() !in listOf("http", "https")) finish() else key(l) { LinkPage(l) { finish() } }
         }
     }
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); intent.data?.let { link = it } }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); show(intent) }
+
+    private fun show(i: Intent) {
+        val u = i.data ?: return
+        if (LinkRules.signInWindow(u) && !LinkRules.refused(u) && Device.inControl(this)) { Device.signInWindow(this, u); finish() } else link = u
+    }
 }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -85,14 +93,20 @@ private fun LinkPage(first: Uri, onClose: () -> Unit) {
     var home by remember { mutableStateOf<Uri?>(null) } // fixed once the link, and any redirects it makes, has landed
     var title by remember { mutableStateOf(LinkRules.site(first.host)) }
     var note by remember { mutableStateOf(if (LinkRules.refused(first)) "That page isn't available on this phone." else null) }
+    var google by remember { mutableStateOf(false) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var web by remember { mutableStateOf<WebView?>(null) }
     BackHandler { val w = web; if (w != null && w.canGoBack()) w.goBack() else onClose() }
     Column(Modifier.fillMaxSize().background(C.bg).systemBarsPadding().imePadding()) {
         Row(Modifier.padding(horizontal = 16.dp)) { TopBar(title, onClose) }
         note?.let { Text(it, Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 10.dp), style = Small.copy(color = C.accent)) }
+        if (google) Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 14.dp)) {
+            Text("Google only signs you in through its own window. Sign in there and carry on in it.", Modifier.padding(bottom = 10.dp), style = Small)
+            Pill("Continue with Google", true) { Device.signInWindow(ctx, home ?: first); onClose() }
+        }
         if (LinkRules.refused(first)) return@Column
         AndroidView(
-            factory = { ctx ->
+            factory = {
                 WebView(ctx).apply {
                     web = this
                     setBackgroundColor(AColor.WHITE)
@@ -113,6 +127,7 @@ private fun LinkPage(first: Uri, onClose: () -> Unit) {
                         override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                             if (!r.isForMainFrame) return r.url.scheme !in listOf("http", "https", "about", "data", "blob")
                             if (r.url.scheme !in listOf("http", "https")) { if (r.hasGesture() || r.isRedirect || home == null) handOver(r.url); return true }
+                            if (r.url.host == "accounts.google.com") { google = true; return true }
                             return !allowed(r.url)
                         }
                         // Single-page sites change address without loading, so the address is checked too.

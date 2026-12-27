@@ -27,9 +27,12 @@ class Store(c: Context) {
         get() = p.getString("inbox", null) ?: "[]"
         set(v) = p.edit().putString("inbox", v).apply()
 
-    var chromeUntil: Long
-        get() = p.getLong("chrome_until", 0)
-        set(v) = p.edit().putLong("chrome_until", v).apply()
+    var signInUntil: Long
+        get() = p.getLong("sign_in_until", 0)
+        set(v) = p.edit().putLong("sign_in_until", v).apply()
+    var signInSites: Set<String>
+        get() = p.getStringSet("sign_in_sites", emptySet())!!.toSet()
+        set(v) = p.edit().putStringSet("sign_in_sites", v).apply()
     var lights: String
         get() = p.getString("lights", null) ?: "{}"
         set(v) = p.edit().putString("lights", v).apply()

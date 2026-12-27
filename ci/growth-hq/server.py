@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__))
 read = lambda n: open(os.path.join(HERE, n), 'rb').read()
 seen, swiped, decided = [], set(), set()
-PAGE = '<html><body style="font-size:28px;padding:40px"><h1>%s</h1><p><a href="/page/second">Same site</a></p><p><a href="http://example.org/">Somewhere else</a></p></body></html>'
+PAGE = '<html><body style="font-size:28px;padding:40px"><h1>%s</h1><p><a href="/page/second">Same site</a></p><p><a href="http://example.org/">Somewhere else</a></p><p><a href="https://accounts.google.com/o/oauth2/auth">Sign in with Google</a></p></body></html>'
 
 class H(BaseHTTPRequestHandler):
     def out(self, code, body, kind='application/json', extra=()):

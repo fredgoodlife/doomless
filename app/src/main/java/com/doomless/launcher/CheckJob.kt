@@ -25,7 +25,7 @@ class CheckJob : JobService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onStartJob(p: JobParameters): Boolean {
-        Device.enforce(this) // also puts Chrome away if its minutes are up
+        Device.enforce(this) // also closes the sign-in window again after its 15 minutes
         scope.launch {
             val ok = runCatching { if (Hq(this@CheckJob).signedIn) run(this@CheckJob) }.isSuccess
             jobFinished(p, !ok)
@@ -41,7 +41,7 @@ class CheckJob : JobService() {
         fun schedule(c: Context) {
             val js = c.getSystemService(JobScheduler::class.java)
             if (js.getPendingJob(1) != null) return
-            js.schedule(JobInfo.Builder(1, ComponentName(c, CheckJob::class.java)).setPeriodic(60 * 60_000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build())
+            runCatching { js.schedule(JobInfo.Builder(1, ComponentName(c, CheckJob::class.java)).setPeriodic(60 * 60_000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build()) }
         }
 
         suspend fun run(c: Context, now: LocalTime = LocalTime.now()) {

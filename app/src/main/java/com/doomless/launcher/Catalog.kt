@@ -61,9 +61,13 @@ object Catalog {
         "com.google.android.gm" to "Email", "com.google.android.apps.messaging" to "Messages",
     )
 
-    /** There is no browser on a Doomless phone. Links open in LinkActivity instead. */
+    /**
+     * There is no browser on a Doomless phone: links open in LinkActivity, and these stay hidden.
+     * Chrome is the exception. Google only allows its sign-in in a real browser, so Chrome stays on the phone
+     * without an icon, and can open nothing but the sign-in pages below.
+     */
     val browsers = listOf(
-        "com.android.chrome", "com.chrome.beta", "org.mozilla.firefox", "com.opera.browser", "com.opera.mini.native",
+        "com.chrome.beta", "org.mozilla.firefox", "com.opera.browser", "com.opera.mini.native",
         "com.brave.browser", "com.microsoft.emmx", "com.duckduckgo.mobile.android", "com.sec.android.app.sbrowser", "com.vivaldi.browser",
     )
 
@@ -71,6 +75,17 @@ object Catalog {
     val blockedSites = listOf(
         "instagram.com", "tiktok.com", "youtube.com", "youtu.be", "twitter.com", "x.com", "facebook.com", "fb.com",
         "reddit.com", "snapchat.com", "pinterest.com", "threads.net", "threads.com",
+    )
+
+    /** Where the apps on this phone sign in. These open in Chrome's locked sign-in window. */
+    val signInWindow = listOf(
+        "accounts.google.com", "auth.openai.com", "auth0.openai.com", "claude.ai", "slack.com",
+        "login.microsoftonline.com", "login.live.com", "appleid.apple.com", "idmsa.apple.com",
+    )
+    /** Sign-in services a website may hand over to inside its own locked page. */
+    val signInServices = listOf(
+        "login.microsoftonline.com", "login.live.com", "appleid.apple.com", "idmsa.apple.com", "accounts.shopify.com",
+        "github.com/login", "auth0.com", "okta.com", "onelogin.com", "facebook.com/login", "facebook.com/login.php", "facebook.com/dialog",
     )
 
     /** The parts of those sites a business needs: ads managers, sign-in and creator tools. */
