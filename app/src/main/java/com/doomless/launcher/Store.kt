@@ -27,6 +27,19 @@ class Store(c: Context) {
         get() = p.getString("inbox", null) ?: "[]"
         set(v) = p.edit().putString("inbox", v).apply()
 
+    var updateUrl: String
+        get() = p.getString("update_url", null) ?: Catalog.UPDATES
+        set(v) = p.edit().putString("update_url", v).commit().let { }
+    var relock: Boolean
+        get() = p.getBoolean("relock", false)
+        set(v) = p.edit().putBoolean("relock", v).commit().let { } // the app is about to be replaced, so write it now
+    var updateProblem: String?
+        get() = p.getString("update_problem", null)
+        set(v) = p.edit().putString("update_problem", v).apply()
+    var updateTold: Long
+        get() = p.getLong("update_told", 0)
+        set(v) = p.edit().putLong("update_told", v).apply()
+
     var signInUntil: Long
         get() = p.getLong("sign_in_until", 0)
         set(v) = p.edit().putLong("sign_in_until", v).apply()

@@ -130,6 +130,14 @@ class Hq(private val c: Context) {
         }
     suspend fun verdict(id: Int, verdict: String, note: String?) { json("/api/tasks/$id/verdict", "POST", JSONObject().put("verdict", verdict).put("note", note ?: "")) }
 
+    /** Hands an idea to every strategist who is switched on for this client. Returns how many. */
+    suspend fun brief(client: String, words: String, format: String): Int {
+        val first = words.lineSequence().first().substringBefore(". ").trim().trimEnd('.')
+        val title = "Voice brief: " + if (first.length > 80) first.take(80).substringBeforeLast(' ') + "…" else first
+        val text = "Fred's voice brief, spoken on his phone, so a word may be misheard. Turn it into a proper brief within the client's rules.\n\nFormat: $format\n\n$words"
+        return json("/api/tasks", "POST", JSONObject().put("client_id", client).put("title", title).put("description", text).put("agent_roles", JSONArray(listOf("strategist", "strategist_gemini")))).getJSONArray("tasks").length()
+    }
+
     suspend fun image(path: String): Bitmap? = withContext(Dispatchers.IO) {
         val h = open(path)
         try {

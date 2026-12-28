@@ -29,6 +29,10 @@ object Icons {
     const val PLAY = "M8 5l11 7-11 7z"
     const val NEXT = "M9 5l7 7-7 7"
     const val QR = "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"
+    const val PLUS = "M12 5v14M5 12h14"
+    const val SEND = "M4 12l16-8-5 16-4-6zM11 14l9-10"
+    const val MIC = "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"
+    const val STOP = "M7 7h10v10H7z"
     const val SAVE = "M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"
 }
 
@@ -36,6 +40,10 @@ object Catalog {
     val email = AppEntry("Email", Icons.MAIL, listOf("com.google.android.gm"))
     val slack = AppEntry("Slack", Icons.SLACK, listOf("com.Slack"))
     val whatsapp = AppEntry("WhatsApp", Icons.WHATSAPP, listOf("com.whatsapp", "com.whatsapp.w4b"))
+    val messages = AppEntry("Messages", Icons.WHATSAPP, listOf("com.google.android.apps.messaging"))
+
+    /** They do the sending and receiving, without an icon of their own: people only see the Inbox. */
+    val channels = listOf(email, slack, whatsapp, messages)
     val ais = listOf(
         AppEntry("Claude", Icons.AI, listOf("com.anthropic.claude")),
         AppEntry("ChatGPT", Icons.AI, listOf("com.openai.chatgpt")),
@@ -45,12 +53,15 @@ object Catalog {
     /** Not on a tab, but reachable from search. */
     val utilities = listOf(
         AppEntry("Phone", Icons.PHONE, listOf("com.google.android.dialer", "com.android.dialer")),
-        AppEntry("Messages", Icons.WHATSAPP, listOf("com.google.android.apps.messaging")),
         AppEntry("Calendar", Icons.CALENDAR, listOf("com.google.android.calendar", "com.android.calendar")),
         AppEntry("Maps", Icons.MAPS, listOf("com.google.android.apps.maps")),
         AppEntry("Settings", Icons.SETTINGS, listOf("com.android.settings")),
     )
-    val searchable = listOf(email, slack, whatsapp) + ais + utilities
+    val searchable = ais + utilities
+    val phone = utilities.first { it.name == "Phone" }
+
+    /** Where new versions of Doomless are published. */
+    const val UPDATES = "https://raw.githubusercontent.com/fredgoodlife/doomless-releases/main/latest.json"
 
     /** Growth HQ clients shown on the phone, in this order. Add an id here to show another one. */
     val clients = listOf("nu-mind", "hunter-gather")

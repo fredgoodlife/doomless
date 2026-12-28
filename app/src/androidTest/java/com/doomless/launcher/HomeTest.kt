@@ -125,9 +125,11 @@ class HomeTest {
     }
     @Test fun c1_business() {
         text("Business").click()
-        listOf("Inbox", "Email", "Slack", "WhatsApp", "Claude", "ChatGPT", "Gemini", "Ads Tinder", "Video Editor", "Approvals", "Morning brief", "Camera", "Scan QR").forEach { text(it) }
+        listOf("Inbox", "Claude", "ChatGPT", "Gemini", "Ads Tinder", "Video Editor", "Approvals", "Voice brief", "Morning brief", "Phone", "Camera", "Scan QR").forEach { text(it) }
+        listOf("Email", "Slack", "WhatsApp").forEach { assertFalse("$it has no icon of its own", d.hasObject(By.text(it))) }
         shot("3-business")
-        text("Slack").click(); text("Slack isn't on this phone yet")
+        text("Inbox").click(); desc("Channels").click(); text("WhatsApp"); shot("4-channels")
+        text("Slack"); d.findObjects(By.text("Set up")).first().click(); part("on this phone yet")
     }
     @Test fun c2_inbox() {
         val nm = c.getSystemService(NotificationManager::class.java)
@@ -135,20 +137,42 @@ class HomeTest {
         var answered: String? = null
         c.registerReceiver(object : BroadcastReceiver() { override fun onReceive(x: Context, i: Intent) { answered = RemoteInput.getResultsFromIntent(i)?.getCharSequence("r")?.toString() } }, IntentFilter("check.reply"), Context.RECEIVER_NOT_EXPORTED)
         val reply = PendingIntent.getBroadcast(c, 1, Intent("check.reply").setPackage(c.packageName), PendingIntent.FLAG_MUTABLE)
-        fun post(id: Int, who: String, words: String) = nm.notify(id, Notification.Builder(c, Inbox.CHECK_CHANNEL).setSmallIcon(R.drawable.ic_note)
-            .setStyle(Notification.MessagingStyle(Person.Builder().setName("Me").build()).addMessage(words, System.currentTimeMillis(), Person.Builder().setName(who).build()))
-            .setContentTitle(who).setContentText(words)
+        val me = Person.Builder().setName("Me").build()
+        val at = System.currentTimeMillis() - 60_000
+        fun post(id: Int, group: String?, vararg said: Pair<String, String>) = nm.notify(id, Notification.Builder(c, Inbox.CHECK_CHANNEL).setSmallIcon(R.drawable.ic_note)
+            .setStyle(Notification.MessagingStyle(me).also { st -> if (group != null) st.setConversationTitle(group).setGroupConversation(true)
+                said.forEachIndexed { i, (who, words) -> st.addMessage(words, at + id * 1000 + i, Person.Builder().setName(who).build()) } })
+            .setContentTitle(group ?: said.last().first).setContentText(said.last().second)
             .addAction(Notification.Action.Builder(null, "Reply", reply).addRemoteInput(RemoteInput.Builder("r").build()).build()).build())
-        post(1, "Priya", "Can you check this before noon? http://localhost:8787/page/first")
-        post(2, "Tom", "The new cut is ready")
-        text("Business").click(); text("2 new"); shot("3-business-messages")
-        text("Inbox").click(); text("Priya"); text("Tom").click()
-        type("Reply", "Great thanks"); closeKeyboard(); shot("4-inbox-reply"); text("Send").click(); Thread.sleep(1500)
-        assertEquals("Great thanks", answered)
-        text("Priya").click(); shot("4-inbox"); text("Open localhost").click()
+        fun mine() = nm.activeNotifications.filter { it.tag == "inbox" }
+        post(1, null, "Priya" to "Can you check this before noon? http://localhost:8787/page/first")
+        post(2, null, "Tom" to "The new cut is ready"); Thread.sleep(1500)
+        post(2, null, "Tom" to "The new cut is ready", "Tom" to "Want to see it?")
+        post(3, "Launch team", "Ana" to "Landing page is live", "Bruno" to "Checking it now"); Thread.sleep(3000)
+        assertTrue("The app's own notifications are gone", nm.activeNotifications.none { it.notification.channelId == Inbox.CHECK_CHANNEL })
+        assertEquals("One Doomless notification per conversation", 3, mine().size)
+        text("Business").click(); text("3 new"); shot("3-business-messages")
+        text("Inbox").click(); text("Priya"); part("Bruno: Checking"); shot("4-inbox")
+        text("Tom").click(); text("The new cut is ready"); text("Want to see it?")
+        type("Reply", "Great thanks"); closeKeyboard(); desc("Send").click(); text("Great thanks"); shot("4-inbox-chat")
+        assertEquals("Great thanks", answered); assertEquals(2, mine().size)
+        // The app repeats everything, our own answer included: nothing may show twice.
+        post(2, null, "Tom" to "The new cut is ready", "Tom" to "Want to see it?"); Thread.sleep(1500)
+        assertEquals(3, Inbox.chats.value.first { it.name == "Tom" }.messages.size)
+        desc("Back").click()
+        // Answering from the notification, without opening Doomless.
+        answered = null
+        val note = mine().first { it.notification.extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE).toString().startsWith("Launch team") }.notification
+        val data = Intent(); RemoteInput.addResultsToIntent(note.actions[0].remoteInputs, data, android.os.Bundle().apply { putCharSequence("words", "Nice work both") })
+        note.actions[0].actionIntent.send(c, 0, data); Thread.sleep(2500)
+        assertEquals("Nice work both", answered); part("You: Nice work both"); assertEquals(1, mine().size)
+        text("Priya").click(); text("Open localhost").click()
         text("First page"); text("Same site").click(); text("Second page")
         text("Somewhere else").click(); text("This link only opens localhost."); text("Second page"); shot("5-link")
-        desc("Back").click(); text("Priya"); nm.cancelAll()
+        desc("Back").click(); desc("Back").click()
+        type("Search messages", "landing"); closeKeyboard(); text("Launch team"); assertFalse(d.hasObject(By.text("Tom")))
+        desc("New message").click(); text("Text").click(); type("To", "0612345678"); closeKeyboard(); type("Message", "Hi"); closeKeyboard(); shot("4-new-message")
+        nm.cancelAll()
     }
     @Test fun d1_signInAndResults() {
         Store(c).hqUrl = "http://localhost:8787"
@@ -187,6 +211,12 @@ class HomeTest {
     @Test fun g2_aiBoard() {
         signIn(); launch(); text("Goals").click(); text("Create one for me").click(); desc("Vision board picture"); assertFalse(d.hasObject(By.textContains("Made from your words")))
     }
+    @Test fun g3_voiceBrief() {
+        signIn(); launch(); text("Business").click(); text("Voice brief").click(); desc("Talk"); shot("8-voice-brief-empty")
+        type("Brief", "A mum at 3am"); closeKeyboard(); text("Hunter & Gather").click(); text("Video").click(); shot("8-voice-brief")
+        text("Send to the strategists").click(); part("2 strategists are on it")
+        assertTrue(seen().contains("Voice brief: A mum at 3am") && seen().contains("Format: Video"))
+    }
     @Test fun h1_video() {
         text("Business").click(); text("Video Editor").click()
         type("Describe the edit", "15 seconds, fast cuts"); closeKeyboard(); text("Save draft").click(); text("UGC · 0 clips")
@@ -201,7 +231,7 @@ class HomeTest {
         assertEquals("Links open in Doomless", LinkActivity::class.java.name, web?.activityInfo?.name)
         desc("Search").click(); text("Phone"); assertFalse(d.hasObject(By.text("Browser"))); shot("9-search")
         repeat(4) { down() }; text("Lock").click(); text("App store locked"); assertTrue(Device.storeLocked(c)); shot("9-controls")
-        text("Unlock").click(); text("App store open"); assertFalse(Device.storeLocked(c)); text("No screen lock")
+        text("Unlock").click(); text("App store open"); assertFalse(Device.storeLocked(c)); text("No screen lock"); part("Doomless 3.0")
     }
     /** Google sign-in moves to Chrome's window, which opens the site being signed in to and nothing else. */
     @Test fun j1_signInWindow() {

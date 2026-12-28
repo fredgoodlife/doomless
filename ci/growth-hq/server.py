@@ -18,6 +18,12 @@ class H(BaseHTTPRequestHandler):
         return ok
     def do_GET(self):
         p = self.path
+        if p == '/latest.json':
+            import hashlib, subprocess, glob
+            b = open('next/next.apk', 'rb').read(); tool = sorted(glob.glob(os.environ.get('ANDROID_HOME', '') + '/build-tools/*/aapt2'))[-1]
+            v = subprocess.run([tool, 'dump', 'badging', 'next/next.apk'], capture_output=True, text=True).stdout.split("versionCode='")[1].split("'")[0]
+            return self.out(200, {'version': int(v), 'name': '3.1', 'notes': 'A pretend update', 'url': 'http://localhost:8787/next.apk', 'sha256': hashlib.sha256(b).hexdigest()})
+        if p == '/next.apk': return self.out(200, open('next/next.apk', 'rb').read(), 'application/vnd.android.package-archive')
         if p == '/seen': return self.out(200, seen)
         if p.startswith('/page/'): return self.out(200, (PAGE % ('Second page' if 'second' in p else 'First page')).encode(), 'text/html')
         if p == '/favicon.ico': return self.out(404, b'')
@@ -40,6 +46,7 @@ class H(BaseHTTPRequestHandler):
             i = int(p.split('/')[3]); swiped.discard(i) if b['verdict'] == 'undo' else swiped.add(i)
             return self.out(200, {'ok': True, 'briefed': 2} if b['verdict'] == 'like' else {'ok': True})
         if p.endswith('/verdict'): decided.add(int(p.split('/')[3])); return self.out(200, {'ok': True, 'status': 'done', 'handoff': None})
+        if p == '/api/tasks': return self.out(200, {'tasks': [{'id': 900 + i} for i, r in enumerate(b['agent_roles'])]})
         if p == '/api/phone/vision-board': return self.out(200, read('thumb.jpg'), 'image/jpeg')
         self.out(404, b'')
     def log_message(self, *a): pass

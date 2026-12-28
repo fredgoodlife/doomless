@@ -355,7 +355,7 @@ private fun count(n: Int, noun: String) = "$n $noun${if (n == 1) "" else "s"}"
 // ---------- Search ----------
 
 @Composable
-fun SearchScreen(refresh: Int, open: (AppEntry) -> Unit, onBack: () -> Unit) {
+fun SearchScreen(refresh: Int, open: (AppEntry) -> Unit, onInbox: () -> Unit, onBack: () -> Unit) {
     val c = LocalContext.current
     var q by remember { mutableStateOf("") }
     var controlled by remember(refresh) { mutableStateOf(Device.inControl(c)) }
@@ -374,7 +374,12 @@ fun SearchScreen(refresh: Int, open: (AppEntry) -> Unit, onBack: () -> Unit) {
         key(refresh) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 12.dp)) {
                 val hits = Catalog.searchable.filter { it.name.contains(q.trim(), ignoreCase = true) }
-                if (hits.isEmpty()) Text("Not on this phone.", Modifier.padding(top = 12.dp), style = Body.copy(color = C.muted))
+                val inbox = (Catalog.channels.map { it.name } + "Inbox").any { it.contains(q.trim(), ignoreCase = true) }
+                if (inbox) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onInbox).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconTile(Icons.INBOX, 44.dp, true)
+                    Text("Inbox", Modifier.padding(start = 16.dp), style = Body.copy(fontSize = 17.sp))
+                }
+                if (hits.isEmpty() && !inbox) Text("Not on this phone.", Modifier.padding(top = 12.dp), style = Body.copy(color = C.muted))
                 hits.forEach { app ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { open(app) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         AppIcon(app, 44.dp)
@@ -395,6 +400,7 @@ private fun PhoneControls(controlled: Boolean, onChange: () -> Unit) {
     Text("This phone", Modifier.padding(top = 26.dp, bottom = 6.dp), style = Heading)
     if (!controlled) return Text("Test mode: Doomless doesn't control this phone yet, so nothing is blocked.", Modifier.padding(bottom = 20.dp), style = Small)
     Text("Doomless controls this phone. Feed apps and browsers are off.", style = Small)
+    UpdateControl()
     Control(if (locked) "App store locked" else "App store open", if (locked) "Nothing can be installed or updated until you unlock it." else "Lock it once your apps are on.", if (locked) "Unlock" else "Lock") {
         Device.lockStore(c, !locked); locked = Device.storeLocked(c)
     }
@@ -406,6 +412,33 @@ private fun PhoneControls(controlled: Boolean, onChange: () -> Unit) {
     if (Hq(c).signedIn) { var on by remember { mutableStateOf(true) }; if (on) Control("Growth HQ connected", "Results, ads and approvals come from it.", "Sign out") { Hq(c).signOut(); on = false } }
     Pill(if (confirm) "Tap again to release this phone" else "Release control (test only)", false, Modifier.padding(vertical = 20.dp)) {
         if (confirm) { Device.release(c); onChange(); confirm = false } else confirm = true
+    }
+}
+
+@Composable
+private fun UpdateControl() {
+    val c = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val name = remember { Updater.current(c).versionName }
+    var found by remember { mutableStateOf<Update?>(null) }
+    var line by remember { mutableStateOf(Store(c).updateProblem?.let { "Last update failed: $it" } ?: "New versions install themselves. No cable.") }
+    var busy by remember { mutableStateOf(false) }
+    Control(found?.let { "Doomless ${it.name} is ready" } ?: "Doomless $name", line, if (busy) null else if (found != null) "Update" else "Check") {
+        busy = true; Store(c).updateProblem = null
+        scope.launch {
+            val u = found
+            try {
+                if (u == null) {
+                    line = "Checking…"; found = Updater.check(c)
+                    line = found?.let { it.notes.ifBlank { "Takes about a minute. Everything on the phone stays." } } ?: "You have the newest version."
+                } else {
+                    Updater.install(c, u) { line = "Downloading $it%" }
+                    line = "Installing. Doomless restarts by itself."
+                    return@launch
+                }
+            } catch (e: Exception) { line = e.message ?: "That didn't work. Check your connection." }
+            busy = false
+        }
     }
 }
 

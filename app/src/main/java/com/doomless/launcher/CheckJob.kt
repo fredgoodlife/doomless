@@ -27,6 +27,7 @@ class CheckJob : JobService() {
     override fun onStartJob(p: JobParameters): Boolean {
         Device.enforce(this) // also closes the sign-in window again after its 15 minutes
         scope.launch {
+            runCatching { newVersion(this@CheckJob) }
             val ok = runCatching { if (Hq(this@CheckJob).signedIn) run(this@CheckJob) }.isSuccess
             jobFinished(p, !ok)
         }
@@ -42,6 +43,15 @@ class CheckJob : JobService() {
             val js = c.getSystemService(JobScheduler::class.java)
             if (js.getPendingJob(1) != null) return
             runCatching { js.schedule(JobInfo.Builder(1, ComponentName(c, CheckJob::class.java)).setPeriodic(60 * 60_000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build()) }
+        }
+
+        /** Mentions each new version once. */
+        private suspend fun newVersion(c: Context) {
+            Updater.relock(c)
+            val u = Updater.check(c) ?: return
+            if (Store(c).updateTold == u.code) return
+            Store(c).updateTold = u.code
+            say(c, 8, "Doomless ${u.name} is ready", u.notes.ifBlank { "Install it from the search button, under This phone." }, false)
         }
 
         suspend fun run(c: Context, now: LocalTime = LocalTime.now()) {

@@ -28,13 +28,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
-enum class Screen { Home, SignIn, Inbox, Ads, Video, Approvals, Brief, Search }
+enum class Screen { Home, SignIn, Inbox, Ads, Video, Approvals, Brief, VoiceBrief, Search }
 
 class MainActivity : ComponentActivity() {
     /** Changes whenever the user comes back or an app is added, so icons and events refresh. */
     private var refresh by mutableIntStateOf(0)
     private var homePresses by mutableIntStateOf(0)
     private var brief by mutableStateOf(false)
+    private var chat by mutableStateOf<String?>(null)
 
     private val packages = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
@@ -52,8 +53,10 @@ class MainActivity : ComponentActivity() {
             addDataScheme("package")
         })
         CheckJob.schedule(this)
+        Updater.relock(this)
+        chat = intent.getStringExtra("chat")
         brief = intent.getBooleanExtra("brief", false)
-        setContent { App(refresh, homePresses, brief) { brief = false } }
+        setContent { App(refresh, homePresses, brief, chat, { chat = null }) { brief = false } }
     }
 
     override fun onResume() {
@@ -66,6 +69,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) homePresses++
         if (intent.getBooleanExtra("brief", false)) brief = true
+        intent.getStringExtra("chat")?.let { chat = it }
     }
 
     override fun onDestroy() {
@@ -80,7 +84,8 @@ private val tabs = listOf(
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
-fun App(refresh: Int, homePresses: Int, brief: Boolean, onBriefShown: () -> Unit) {
+fun App(refresh: Int, homePresses: Int, brief: Boolean, chat: String?, onChatShown: () -> Unit, onBriefShown: () -> Unit) {
+    var chatToOpen by remember { mutableStateOf<String?>(null) }
     var picture by remember { mutableStateOf<java.io.File?>(null) }
     var boards by remember { mutableIntStateOf(0) }
     var screen by remember { mutableStateOf(Screen.Home) }
@@ -95,6 +100,7 @@ fun App(refresh: Int, homePresses: Int, brief: Boolean, onBriefShown: () -> Unit
         if (homePresses > 0) { missing = null; picture = null; screen = Screen.Home; pager.scrollToPage(0) }
     }
     LaunchedEffect(brief) { if (brief) { screen = Screen.Brief; onBriefShown() } }
+    LaunchedEffect(chat) { if (chat != null) { chatToOpen = chat; screen = Screen.Inbox; onChatShown() } }
     LaunchedEffect(pager.currentPage) { focus.clearFocus() }
     // A home screen has nowhere to go back to.
     BackHandler { if (screen != Screen.Home) screen = Screen.Home }
@@ -116,12 +122,13 @@ fun App(refresh: Int, homePresses: Int, brief: Boolean, onBriefShown: () -> Unit
                 )
             }
             Screen.SignIn -> SignInScreen({ screen = Screen.Home }) { screen = Screen.Home }
-            Screen.Inbox -> InboxScreen(refresh) { screen = Screen.Home }
+            Screen.Inbox -> InboxScreen(refresh, chatToOpen, open) { chatToOpen = null; screen = Screen.Home }
+            Screen.VoiceBrief -> VoiceBriefScreen({ screen = Screen.SignIn }) { screen = Screen.Home }
             Screen.Approvals -> ApprovalsScreen({ screen = Screen.SignIn }) { screen = Screen.Home }
             Screen.Brief -> BriefScreen({ screen = it }) { screen = Screen.Home }
             Screen.Ads -> AdsScreen({ screen = Screen.SignIn }) { screen = Screen.Home }
             Screen.Video -> VideoScreen { screen = Screen.Home }
-            Screen.Search -> SearchScreen(refresh, open) { screen = Screen.Home }
+            Screen.Search -> SearchScreen(refresh, open, { screen = Screen.Inbox }) { screen = Screen.Home }
         }
         picture?.let { f -> Box(Modifier.fillMaxSize().background(C.bg)) { PictureScreen(f) { picture = null; boards++ } } }
         missing?.let { MissingApp(it) { missing = null } }
