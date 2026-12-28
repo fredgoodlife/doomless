@@ -229,7 +229,7 @@ class HomeTest {
         assertTrue("Settings still opens", there("com.android.settings"))
         val web = c.packageManager.resolveActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.org")).addCategory(Intent.CATEGORY_BROWSABLE), 0)
         assertEquals("Links open in Doomless", LinkActivity::class.java.name, web?.activityInfo?.name)
-        desc("Search").click(); text("Phone"); assertFalse(d.hasObject(By.text("Browser"))); shot("9-search")
+        desc("Menu").click(); text("Phone"); assertFalse(d.hasObject(By.text("Browser"))); shot("9-search")
         repeat(4) { down() }; text("Lock").click(); text("App store locked"); assertTrue(Device.storeLocked(c)); shot("9-controls")
         text("Unlock").click(); text("App store open"); assertFalse(Device.storeLocked(c)); text("No screen lock"); part("Doomless 3.0")
     }

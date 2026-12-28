@@ -26,7 +26,7 @@ class UpdateTest {
         Store(c).updateUrl = "http://localhost:8787/latest.json"
         Device.lockStore(c, true)
         c.startActivity(c.packageManager.getLaunchIntentForPackage(c.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK))
-        tap(By.desc("Search")); Thread.sleep(1500)
+        tap(By.desc("Menu")); Thread.sleep(1500)
         repeat(5) { d.swipe(d.displayWidth / 2, d.displayHeight * 7 / 10, d.displayWidth / 2, d.displayHeight * 3 / 10, 20); Thread.sleep(700) }
         tap(By.text("Check")); Thread.sleep(3000)
         d.takeScreenshot(File(c.getExternalFilesDir("shots"), "9-update.png"))

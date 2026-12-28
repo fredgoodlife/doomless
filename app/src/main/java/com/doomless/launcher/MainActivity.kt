@@ -154,6 +154,6 @@ private fun TabBar(current: Int, onTab: (Int) -> Unit, onSearch: () -> Unit) {
                 }
             }
         }
-        RoundButton(Icons.SEARCH, "Search", size = 56.dp, onClick = onSearch)
+        RoundButton(Icons.MENU, "Menu", size = 56.dp, onClick = onSearch)
     }
 }

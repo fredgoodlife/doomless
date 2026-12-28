@@ -455,7 +455,7 @@ fun MissingApp(app: AppEntry, onClose: () -> Unit) {
     Box(Modifier.fillMaxSize().background(C.bg.copy(alpha = 0.8f)).clickable(onClick = onClose), Alignment.BottomCenter) {
         Card(Modifier.padding(16.dp).clickable(enabled = false) {}) {
             Text("${app.name} isn't on this phone yet", style = Heading)
-            Text(if (Device.storeLocked(c)) "The app store is locked. Unlock it from the search button first." else if (failed) "There's no app store on this phone to install it from." else "Install it once during set-up. Phones you sell will come with it.", Modifier.padding(top = 6.dp, bottom = 18.dp), style = Body.copy(color = C.muted))
+            Text(if (Device.storeLocked(c)) "The app store is locked. Unlock it from the menu first." else if (failed) "There's no app store on this phone to install it from." else "Install it once during set-up. Phones you sell will come with it.", Modifier.padding(top = 6.dp, bottom = 18.dp), style = Body.copy(color = C.muted))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (!failed && !Device.storeLocked(c)) Pill("Install", true) { if (Device.install(c, app)) onClose() else failed = true }
                 Pill("Close", false, onClick = onClose)

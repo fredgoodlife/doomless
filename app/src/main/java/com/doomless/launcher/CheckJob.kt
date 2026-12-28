@@ -51,7 +51,7 @@ class CheckJob : JobService() {
             val u = Updater.check(c) ?: return
             if (Store(c).updateTold == u.code) return
             Store(c).updateTold = u.code
-            say(c, 8, "Doomless ${u.name} is ready", u.notes.ifBlank { "Install it from the search button, under This phone." }, false)
+            say(c, 8, "Doomless ${u.name} is ready", u.notes.ifBlank { "Install it from the menu, under This phone." }, false)
         }
 
         suspend fun run(c: Context, now: LocalTime = LocalTime.now()) {

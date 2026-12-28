@@ -9,7 +9,7 @@ The smarter phone for entrepreneurs: a home screen that replaces the standard on
 | **Business** | One Inbox for Email, Slack, WhatsApp and texts (those apps have no icon), Claude, ChatGPT, Gemini, Ads Tinder, Video Editor, Approvals, Voice brief, Morning brief, Phone, Camera, Scan QR |
 
 There is no browser. Links and QR codes open in one locked page that can't leave its website, and a link to a
-feed opens that single post only. Chrome stays installed without an icon, as a sign-in window that can open sign-in pages only. Phone, Maps, Settings and the phone's own controls are behind the search button.
+feed opens that single post only. Chrome stays installed without an icon, as a sign-in window that can open sign-in pages only. Phone, Maps, Settings and the phone's own controls are behind the menu button.
 Which apps, clients and websites are allowed is set in `app/src/main/java/com/doomless/launcher/Catalog.kt`.
 
 ## Install on the Pixel
@@ -41,7 +41,7 @@ adb shell cmd role add-role-holder android.app.role.BROWSER com.doomless.launche
 
 **To update** a phone that already runs Doomless: `adb install -r doomless.apk`. Unlock the app store first if it's locked.
 
-The `dpm` command lets Doomless hide feed apps and browsers. To undo it: search button → bottom of the list →
+The `dpm` command lets Doomless hide feed apps and browsers. To undo it: menu button → bottom of the list →
 **Release control**.
 
 ## Updates without a cable

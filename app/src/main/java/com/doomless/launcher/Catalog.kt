@@ -8,6 +8,7 @@ object Icons {
     const val GOALS = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"
     const val BUSINESS = "M4 8h16v11H4zM9 8V5h6v3M4 13h16"
     const val CONTENT = "M4 6h12v12H4zM16 10l5-3v10l-5-3z"
+    const val MENU = "M4 7h16M4 12h16M4 17h16"
     const val SEARCH = "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"
     const val MAIL = "M3 6h18v12H3zM3 7l9 6 9-6"
     const val SLACK = "M9 3v18M15 3v18M3 9h18M3 15h18"
