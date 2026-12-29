@@ -16,11 +16,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import org.json.JSONObject
-import java.time.LocalDate
-import java.time.LocalTime
+import java.time.LocalDateTime
 
-/** Looks at Growth HQ about once an hour, and only speaks up when a client gets worse or the morning brief is ready. */
+/** Looks at Prasanna about once an hour, and only speaks up for the morning brief, a review that is due, or a new version. */
 class CheckJob : JobService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -28,7 +26,7 @@ class CheckJob : JobService() {
         Device.enforce(this) // also closes the sign-in window again after its 15 minutes
         scope.launch {
             runCatching { newVersion(this@CheckJob) }
-            val ok = runCatching { if (Hq(this@CheckJob).signedIn) run(this@CheckJob) }.isSuccess
+            val ok = runCatching { run(this@CheckJob) }.isSuccess
             jobFinished(p, !ok)
         }
         return true
@@ -37,8 +35,6 @@ class CheckJob : JobService() {
     override fun onDestroy() { scope.cancel(); super.onDestroy() }
 
     companion object {
-        private val rank = mapOf("green" to 0, "amber" to 1, "red" to 2)
-
         fun schedule(c: Context) {
             val js = c.getSystemService(JobScheduler::class.java)
             if (js.getPendingJob(1) != null) return
@@ -51,29 +47,28 @@ class CheckJob : JobService() {
             val u = Updater.check(c) ?: return
             if (Store(c).updateTold == u.code) return
             Store(c).updateTold = u.code
-            say(c, 8, "Doomless ${u.name} is ready", u.notes.ifBlank { "Install it from the menu, under This phone." }, false)
+            say(c, 8, "Doomless ${u.name} is ready", u.notes.ifBlank { "Install it from the menu, under This phone." }, null)
         }
 
-        suspend fun run(c: Context, now: LocalTime = LocalTime.now()) {
-            val store = Store(c); val hq = Hq(c)
-            val results = hq.results()
-            val before = JSONObject(store.lights)
-            results.filter { !it.salesMissing }.forEach { r ->
-                val was = rank[before.optString(r.id)]; val isNow = rank[r.light]
-                if (was != null && isNow != null && isNow > was) say(c, r.id.hashCode(), "${r.name}: ${lightWord(r.light).lowercase()}", r.reasons.firstOrNull() ?: "", false)
+        suspend fun run(c: Context, now: LocalDateTime = LocalDateTime.now()) {
+            val store = Store(c); val cc = Cc(c); val today = now.toLocalDate()
+            val focus = Focus(store)
+            Review.due(focus, now)?.let { r ->
+                if (store.text("told_review") != r.key) {
+                    store.setText("told_review", r.key)
+                    say(c, 9, if (r.monthly) "Your monthly review" else "Your weekly review", "Ten minutes, against your goals. The numbers are already filled in.", Screen.Focus)
+                }
             }
-            store.lights = JSONObject().apply { results.forEach { put(it.id, it.light) } }.toString()
-            val today = LocalDate.now().toString()
-            if (now.hour in 7..11 && store.briefedOn != today) {
-                store.briefedOn = today
-                say(c, 7, "Your morning brief", Briefs.make(results, runCatching { hq.approvals().size }.getOrDefault(0)).first, true)
-            }
+            if (!cc.signedIn || now.hour !in 7..11 || store.briefedOn == "$today") return
+            val b = Briefs.make(cc.desk(), cc.numbers().orEmpty(), store.text("sales_target").toDoubleOrNull(), today)
+            store.briefedOn = "$today"
+            say(c, 7, "Your morning brief", b.first, Screen.Brief)
         }
 
-        private fun say(c: Context, id: Int, title: String, text: String, brief: Boolean) {
+        private fun say(c: Context, id: Int, title: String, text: String, screen: Screen?) {
             val nm = c.getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(NotificationChannel("alerts", "Results", NotificationManager.IMPORTANCE_DEFAULT))
-            val open = PendingIntent.getActivity(c, id, Intent(c, MainActivity::class.java).putExtra("brief", brief), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            nm.createNotificationChannel(NotificationChannel("alerts", "Brief and reviews", NotificationManager.IMPORTANCE_DEFAULT))
+            val open = PendingIntent.getActivity(c, id, Intent(c, MainActivity::class.java).putExtra("screen", screen?.name), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             nm.notify(id, Notification.Builder(c, "alerts").setSmallIcon(R.drawable.ic_note).setContentTitle(title).setContentText(text).setStyle(Notification.BigTextStyle().bigText(text)).setContentIntent(open).setAutoCancel(true).build())
         }
     }

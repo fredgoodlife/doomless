@@ -56,24 +56,25 @@ fun HqImage(path: String, label: String, modifier: Modifier = Modifier, scale: C
 }
 
 @Composable
-fun SignInScreen(onBack: () -> Unit, onDone: () -> Unit) {
+fun SignInScreen(prasanna: Boolean, onBack: () -> Unit, onDone: () -> Unit) {
     val c = LocalContext.current
     val scope = rememberCoroutineScope()
-    var url by remember { mutableStateOf(Store(c).hqUrl) }
+    var url by remember { mutableStateOf(if (prasanna) Store(c).ccUrl else Store(c).hqUrl) }
     var password by remember { mutableStateOf("") }
     var problem by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    val name = if (prasanna) "Prasanna Control Center" else "Growth HQ"
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
-        TopBar("Growth HQ", onBack)
-        Text("Sign in once to see your clients here.", Modifier.padding(vertical = 16.dp), style = Title)
-        Field(url, "Growth HQ address", "https://", Modifier.padding(bottom = 12.dp)) { url = it }
-        Field(password, "Password", "Your Growth HQ password", secret = true) { password = it }
+        TopBar(name, onBack)
+        Text(if (prasanna) "Sign in once, and Prasanna lives here." else "Sign in once to swipe real ads.", Modifier.padding(vertical = 16.dp), style = Title)
+        Field(url, "$name address", "https://", Modifier.padding(bottom = 12.dp)) { url = it }
+        Field(password, "Password", "Your $name password", secret = true) { password = it }
         problem?.let { Text(it, Modifier.padding(top = 12.dp), style = Body.copy(color = C.accent)) }
         Pill(if (busy) "Signing in…" else "Sign in", true, Modifier.padding(top = 20.dp).fillMaxWidth()) {
             if (busy || password.isEmpty()) return@Pill
             busy = true
             scope.launch {
-                problem = Hq(c).signIn(url, password)
+                problem = if (prasanna) Cc(c).signIn(url, password) else Hq(c).signIn(url, password)
                 busy = false
                 if (problem == null) onDone() else if (problem == "Wrong password") password = ""
             }
@@ -101,4 +102,10 @@ fun Tile(name: String, badge: Int = 0, icon: @Composable () -> Unit, onClick: ()
         }
     }
     Text(name, Modifier.padding(top = 9.dp), style = Small.copy(color = C.ink))
+}
+
+@Composable
+fun NeedsPrasanna(line: String, onSignIn: () -> Unit) = Column(Modifier.padding(top = 20.dp)) {
+    Text(line, style = Body.copy(color = C.muted))
+    Pill("Connect Prasanna", true, Modifier.padding(top = 18.dp), onSignIn)
 }

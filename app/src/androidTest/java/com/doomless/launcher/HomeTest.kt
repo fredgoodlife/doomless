@@ -21,7 +21,6 @@ import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
-import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -32,7 +31,6 @@ import org.junit.runners.MethodSorters
 import java.io.File
 import java.net.URL
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
@@ -73,6 +71,8 @@ class HomeTest {
         text("Dashboard")
     }
     private fun seen() = d.executeShellCommand("true").let { JSONArray(URL("http://localhost:8787/seen").readText()).toString() }
+    private fun prasanna() { if (!Cc(c).signedIn) assertNull(runBlocking { Cc(c).signIn("http://localhost:8787", "check") }) }
+    private fun tile(name: String) { text("Business").click(); text("Inbox"); repeat(3) { if (d.findObject(By.text(name)) == null) down() }; text(name).click() }
     private fun signIn() { if (!Hq(c).signedIn) assertNull(runBlocking { Hq(c).signIn("http://localhost:8787", "check") }) }
 
     /** A slow build server can freeze Android's own system screens; wait those out. */
@@ -83,7 +83,7 @@ class HomeTest {
     @Before fun start() { dismissSystemFreezes(); launch(); dismissSystemFreezes() }
 
     @Test fun a1_calendarWeeks() {
-        text("Connect Growth HQ")
+        text("Dashboard")
         val f = DateTimeFormatter.ofPattern("EEEE d MMMM")
         val later = LocalDate.now().plusDays(7)
         desc("Next week").click(); desc(later.format(f)).click()
@@ -125,10 +125,17 @@ class HomeTest {
     }
     @Test fun c1_business() {
         text("Business").click()
-        listOf("Inbox", "Claude", "ChatGPT", "Gemini", "Ads Tinder", "Video Editor", "Approvals", "Voice brief", "Morning brief", "Phone", "Camera", "Scan QR").forEach { text(it) }
+        listOf("Inbox", "Designer", "Video Editor", "Brand", "Ads Radar", "Ads Tinder", "Social", "Approvals", "Focus").forEach { text(it) }
         listOf("Email", "Slack", "WhatsApp").forEach { assertFalse("$it has no icon of its own", d.hasObject(By.text(it))) }
-        shot("3-business")
-        text("Inbox").click(); desc("Channels").click(); text("WhatsApp"); shot("4-channels")
+        shot("3-business"); down(); down()
+        listOf("Voice brief", "Morning brief", "Camera", "Scan QR", "Claude", "ChatGPT", "Gemini", "Phone", "Spotify", "Podcasts", "Add apps").forEach { text(it) }
+        shot("3-business-apps")
+        text("Spotify").click(); part("Spotify isn't on this phone yet"); text("Close").click()
+        text("Add apps").click(); part("Give an app a button"); assertFalse("No feeds", Device.choices(c).any { it.packages.first() in Catalog.feeds + Catalog.browsers }); shot("3-add-apps")
+        val pick = Device.choices(c).first { it.packages.first() != "com.android.vending" }
+        repeat(5) { if (d.findObject(By.desc("Add ${pick.name}")) == null) down() }
+        desc("Add ${pick.name}").click(); desc("Remove ${pick.name}"); assertEquals(pick.packages, Store(c).pinned); assertEquals(listOf(pick.name), Device.pinned(c).map { it.name }); Store(c).pinned = emptyList()
+        launch(); text("Business").click(); text("Inbox").click(); desc("Channels").click(); text("WhatsApp"); shot("4-channels")
         text("Slack"); d.findObjects(By.text("Set up")).first().click(); part("on this phone yet")
     }
     @Test fun c2_inbox() {
@@ -174,54 +181,105 @@ class HomeTest {
         desc("New message").click(); text("Text").click(); type("To", "0612345678"); closeKeyboard(); type("Message", "Hi"); closeKeyboard(); shot("4-new-message")
         nm.cancelAll()
     }
-    @Test fun d1_signInAndResults() {
-        Store(c).hqUrl = "http://localhost:8787"
-        text("Connect Growth HQ").click(); desc("Growth HQ address")
+    @Test fun d1_signInAndNumbers() {
+        Store(c).ccUrl = "http://localhost:8787"
+        repeat(2) { if (d.findObject(By.text("Connect Prasanna")) == null) down() }; text("Connect Prasanna").click(); desc("Prasanna Control Center address")
         type("Password", "wrong"); closeKeyboard(); shot("1-sign-in"); d.findObjects(By.text("Sign in")).last().click(); text("Wrong password")
         type("Password", "check"); closeKeyboard(); d.findObjects(By.text("Sign in")).last().click()
-        text("Nu Mind Wellness"); shot("1-dashboard")
-        down(); down(); part("Store sales aren't reaching"); text("Hunter & Gather"); part("£26.82"); text("Watch"); shot("1-dashboard-results")
-        assertFalse("Only the two clients", d.hasObject(By.text("Swanwick Sleep")))
+        text("3 waiting for you"); shot("1-dashboard")
+        // Days 1 to 7 ago: 201 + … + 207.
+        down(); down(); text("€1,428"); text("4,209"); part("−3%"); shot("1-dashboard-numbers")
+        text("Set a monthly target").click(); type("Monthly sales target", "20000"); closeKeyboard(); text("Done").click(); part("€20,000 target this month"); shot("1-dashboard-target")
+        text("Today").click(); text("No data"); assertFalse("Never a made-up zero", d.hasObject(By.text("€0")))
     }
     @Test fun e1_adsTinder() {
-        signIn(); launch(); text("Business").click(); text("Ads Tinder").click()
+        signIn(); launch(); tile("Ads Tinder")
         text("Willow & Wick"); text("1 of 3"); shot("6-ads")
         val y = d.displayHeight / 2; val w = d.displayWidth
         d.swipe(w / 4, y, w - 40, y, 25); part("2 strategists are briefing"); assertTrue(seen().contains("\"like\""))
         d.swipe(w * 3 / 4, y, 40, y, 25); text("Passed on Kindroot."); text("Undo").click(); text("Kindroot"); assertTrue(seen().contains("\"undo\""))
     }
     @Test fun f1_approvals() {
-        signIn(); launch(); text("Business").click(); text("Approvals").click()
-        text("January hooks, round 2"); shot("7-approvals"); assertFalse(d.hasObject(By.text("Not on the phone")))
-        text("Three collagen statics").click(); part("Concept 1: The empty jar"); shot("7-approval")
+        prasanna(); launch(); tile("Approvals")
+        text("Sauna blanket carousel"); shot("7-approvals"); assertFalse(d.hasObject(By.text("Snoozed thing")))
+        text("Shower filter static").click(); part("Hook: the empty shelf"); shot("7-approval")
         text("Ask for changes").click(); type("What should change", "Shorter hook"); closeKeyboard(); text("Send back").click(); text("Sent back with your note.")
-        text("January hooks, round 2").click(); text("Approve").click(); text("Nothing is waiting for you.")
-        assertTrue(seen().contains("Shorter hook") && seen().contains("\"approve\""))
+        text("Sauna blanket carousel").click(); part("Approve it and it goes live"); shot("7-approval-post"); text("Approve").click(); text("Approved. The team has it.")
+        text("Top up the image credits").click(); text("I did this").click(); text("Done. The team knows.")
+        val s = seen(); assertTrue(s, s.contains("Shorter hook") && s.contains("\"approve\"") && s.contains("tasks\\/3\\/done"))
+    }
+    @Test fun f2_designer() {
+        prasanna(); launch(); tile("Designer"); text("Carousel").click()
+        type("Brief", "Shower filter carousel"); closeKeyboard(); shot("7-designer"); text("Send to the designer").click(); part("work has started"); text("Queued"); shot("7-designer-sent")
+        val s = seen(); assertTrue(s, s.contains("Format: Carousel") && s.contains("\"agent_id\":\"designer\"") && s.contains("runs\\/studio"))
+    }
+    @Test fun f3_video() {
+        prasanna(); launch(); tile("Video Editor"); type("Brief", "15 seconds"); closeKeyboard(); shot("7-video"); text("Send to the video editor").click(); part("picked up on the next run"); assertTrue(seen().contains("video-editor"))
+    }
+    @Test fun f4_brand() {
+        prasanna(); launch(); tile("Brand"); text("Assets"); shot("7-brand"); text("Voice and tone").click(); part("Calm and plain"); desc("Back").click()
+        val logo = File(c.cacheDir, "Our logo.ttf").apply { writeText("not really a font") }
+        runBlocking {
+            val a = Cc(c).upload(Uri.fromFile(logo)); Cc(c).addToBrand("assets", listOf(a))
+            assertEquals("Nothing already there is lost", 2, Cc(c).brand().first { it.key == "assets" }.files.size)
+        }
+        val s = seen(); assertTrue(s, s.contains("font\\/ttf") && s.contains("Our%20logo.ttf"))
+        text("Assets").click(); text("logo.jpg").click(); text("Remove logo.jpg?"); text("Keep").click(); shot("7-brand-files")
+    }
+    @Test fun f5_radar() {
+        prasanna(); launch(); tile("Ads Radar"); text("I tested my shower water."); assertFalse(d.hasObject(By.text("Not on the phone"))); shot("6-radar")
+        d.findObjects(By.text("Use it")).first().click(); text("Your Chief of Staff is getting it made.")
+        text("Pass").click(); text("Too generic").click(); text("Passed."); part("nothing to read yet"); text("Choose what it watches").click()
+        text("r/Biohackers"); shot("6-radar-start"); text("Watch these 7").click(); text("Watching them from the next run."); shot("6-radar-sources")
+        val s = seen(); assertTrue(s, s.contains("\"kill\"") && s.contains("Too generic") && s.contains("\"scope\":\"prasanna\""))
+        text("Look now").click(); part("Monday and Thursday")
+    }
+    @Test fun f6_social() {
+        prasanna(); launch(); tile("Social"); text("Let Organic Social schedule it"); shot("6-social-off"); assertFalse(d.hasObject(By.text("Post to Instagram now")))
+        URL("http://localhost:8787/ig").readText()
+        launch(); tile("Social"); text("Post to Instagram now"); text("Comments 1").click(); text("Does the blanket fit a tall person?"); shot("6-social-comments")
+        text("Answer").click(); type("Answer", "Yes up to two metres"); closeKeyboard(); text("Send").click(); text("Everyone has an answer."); assertTrue(seen().contains("Yes up to two metres"))
+        text("Results").click(); text("4,210"); text("900"); shot("6-social-results")
+    }
+    @Test fun f7_focus() {
+        val st = Store(c); st.focus = "{}"; st.setText("goal_0", "Double Prasanna"); st.setText("daily_0", "Write one hook")
+        prasanna(); launch(); tile("Focus"); text("Add your 1 non-negotiable").click(); desc("Did Write one hook").click(); text("1 of 7 this week"); shot("8-habits")
+        text("OKRs").click(); text("Double Prasanna"); text("Add a key result").click(); type("Key result", "Wholesale partners"); closeKeyboard(); shot("8-okr-new")
+        type("Target", "10"); closeKeyboard(); down(); text("Save key result").click(); part("0 of 10"); shot("8-okrs")
+        text("Week").click(); part("Week of"); shot("8-review"); repeat(4) { down() }; type("The one thing for next week", "Call five shops"); closeKeyboard(); repeat(3) { down() }; text("Finish review").click(); part("Finished."); shot("8-review-done")
+        assertEquals("Call five shops", Focus(st).answers(Review.now(false, LocalDate.now()).key)["next"])
+        text("Month"); st.setText("daily_0", ""); st.setText("goal_0", "")
+    }
+    @Test fun f8_focusMath() {
+        val d0 = LocalDate.of(2027, 2, 14)
+        fun k(now: Double, q: String = "2027-1") = Key(1, 0, "x", 0.0, 100.0, now, q, null)
+        assertEquals("green", k(50.0).light(d0)); assertEquals("amber", k(35.0).light(d0)); assertEquals("red", k(10.0).light(d0)); assertEquals("none", k(0.0, "2027-2").light(d0)); assertEquals("Reached", k(100.0).word(d0))
+        val m = LocalDate.of(2026, 12, 28)
+        val h = Habit(1, "x", 2, setOf(m, m.minusWeeks(1), m.minusWeeks(1).plusDays(2), m.minusWeeks(2), m.minusWeeks(2).plusDays(6), m.minusWeeks(4)))
+        assertEquals("The running week doesn't break a streak", 2, h.streak(m.plusDays(1))); assertEquals(1, h.week(m))
+        assertEquals("green", Numbers.monthLight(9700.0, 20000.0, LocalDate.of(2027, 6, 15))); assertEquals("red", Numbers.monthLight(100.0, 20000.0, LocalDate.of(2027, 6, 15))); assertEquals("none", Numbers.monthLight(null, 20000.0, d0))
+        assertEquals("w2026-12-21", Review.now(false, LocalDate.of(2026, 12, 29)).key); assertEquals("w2026-12-28", Review.now(false, LocalDate.of(2027, 1, 1)).key); assertEquals("m2026-12-01", Review.now(true, LocalDate.of(2026, 12, 29)).key); assertEquals("m2026-12-01", Review.now(true, LocalDate.of(2027, 1, 1)).key)
     }
     @Test fun g1_briefAndAlerts() {
-        signIn(); launch(); text("Business").click(); text("Morning brief").click(); part("store sales flowing again"); shot("8-brief")
-        val nm = c.getSystemService(NotificationManager::class.java)
-        Store(c).lights = JSONObject().put("hunter-gather", "green").put("nu-mind", "green").toString(); Store(c).briefedOn = ""
-        runBlocking { CheckJob.run(c, LocalTime.of(8, 0)) }; Thread.sleep(1500)
+        prasanna(); launch(); tile("Morning brief"); part("Yesterday: €201 from 2 orders"); shot("8-brief")
+        val nm = c.getSystemService(NotificationManager::class.java); val st = Store(c)
+        val keep = st.focus; st.briefedOn = ""; st.setText("told_review", ""); Focus(st).let { it.set(listOf(Habit(5, "x", 7, emptySet()))) }
+        val friday = LocalDate.of(2027, 1, 8)
+        runBlocking { CheckJob.run(c, friday.atTime(8, 0)); CheckJob.run(c, friday.atTime(16, 0)) }; Thread.sleep(1500)
         val titles = nm.activeNotifications.mapNotNull { it.notification.extras.getString(Notification.EXTRA_TITLE) }
-        assertTrue("$titles", "Hunter & Gather: watch" in titles && "Your morning brief" in titles && titles.none { it.startsWith("Nu Mind") })
-        nm.cancelAll(); runBlocking { CheckJob.run(c, LocalTime.of(9, 0)) }; Thread.sleep(1000)
-        assertTrue("Says nothing twice", nm.activeNotifications.isEmpty())
+        assertTrue("$titles", "Your morning brief" in titles && "Your weekly review" in titles)
+        nm.cancelAll(); runBlocking { CheckJob.run(c, friday.atTime(9, 0)); CheckJob.run(c, friday.atTime(17, 0)) }; Thread.sleep(1000)
+        assertTrue("Says nothing twice", nm.activeNotifications.isEmpty()); st.focus = keep
     }
     @Test fun g2_aiBoard() {
         signIn(); launch(); text("Goals").click(); text("Create one for me").click(); desc("Vision board picture"); assertFalse(d.hasObject(By.textContains("Made from your words")))
     }
     @Test fun g3_voiceBrief() {
-        signIn(); launch(); text("Business").click(); text("Voice brief").click(); desc("Talk"); shot("8-voice-brief-empty")
-        type("Brief", "A mum at 3am"); closeKeyboard(); text("Hunter & Gather").click(); text("Video").click(); shot("8-voice-brief")
-        text("Send to the strategists").click(); part("2 strategists are on it")
-        assertTrue(seen().contains("Voice brief: A mum at 3am") && seen().contains("Format: Video"))
+        prasanna(); launch(); tile("Voice brief"); desc("Talk"); shot("8-voice-brief-empty")
+        type("Brief", "A mum at 3am"); closeKeyboard(); text("Social").click(); shot("8-voice-brief")
+        text("Send to the team").click(); part("Sent to Organic Social"); assertTrue(seen().contains("A mum at 3am"))
     }
-    @Test fun h1_video() {
-        text("Business").click(); text("Video Editor").click()
-        type("Describe the edit", "15 seconds, fast cuts"); closeKeyboard(); text("Save draft").click(); text("UGC · 0 clips")
-    }
-    @Test fun h2_scannerOpens() { text("Business").click(); text("Scan QR"); Thread.sleep(1000); text("Scan QR").click(); text("Point at a QR code"); d.pressBack(); text("Business") }
+    @Test fun h2_scannerOpens() { tile("Scan QR"); text("Point at a QR code"); d.pressBack(); text("Business") }
     @Test fun i1_blocking() {
         assertTrue("Doomless controls the phone", Device.inControl(c)); Thread.sleep(1500)
         fun there(p: String) = c.packageManager.getLaunchIntentForPackage(p) != null
@@ -231,7 +289,7 @@ class HomeTest {
         assertEquals("Links open in Doomless", LinkActivity::class.java.name, web?.activityInfo?.name)
         desc("Menu").click(); text("Phone"); assertFalse(d.hasObject(By.text("Browser"))); shot("9-search")
         repeat(4) { down() }; text("Lock").click(); text("App store locked"); assertTrue(Device.storeLocked(c)); shot("9-controls")
-        text("Unlock").click(); text("App store open"); assertFalse(Device.storeLocked(c)); text("No screen lock"); part("Doomless 3.0")
+        text("Unlock").click(); text("App store open"); assertFalse(Device.storeLocked(c)); text("No screen lock"); part("Doomless 4.0")
     }
     /** Google sign-in moves to Chrome's window, which opens the site being signed in to and nothing else. */
     @Test fun j1_signInWindow() {

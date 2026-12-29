@@ -28,13 +28,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
-enum class Screen { Home, SignIn, Inbox, Ads, Video, Approvals, Brief, VoiceBrief, Search }
+enum class Screen { Home, SignIn, SignInHq, Inbox, Ads, Video, Designer, Brand, Radar, Social, Focus, Approvals, Brief, VoiceBrief, Search, Apps }
 
 class MainActivity : ComponentActivity() {
     /** Changes whenever the user comes back or an app is added, so icons and events refresh. */
     private var refresh by mutableIntStateOf(0)
     private var homePresses by mutableIntStateOf(0)
-    private var brief by mutableStateOf(false)
+    private var goTo by mutableStateOf<Screen?>(null)
     private var chat by mutableStateOf<String?>(null)
 
     private val packages = object : BroadcastReceiver() {
@@ -55,8 +55,8 @@ class MainActivity : ComponentActivity() {
         CheckJob.schedule(this)
         Updater.relock(this)
         chat = intent.getStringExtra("chat")
-        brief = intent.getBooleanExtra("brief", false)
-        setContent { App(refresh, homePresses, brief, chat, { chat = null }) { brief = false } }
+        goTo = asked(intent)
+        setContent { App(refresh, homePresses, goTo, chat, { chat = null }) { goTo = null } }
     }
 
     override fun onResume() {
@@ -68,9 +68,11 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) homePresses++
-        if (intent.getBooleanExtra("brief", false)) brief = true
+        asked(intent)?.let { goTo = it }
         intent.getStringExtra("chat")?.let { chat = it }
     }
+
+    private fun asked(i: Intent) = i.getStringExtra("screen")?.let { n -> Screen.entries.firstOrNull { it.name == n } }
 
     override fun onDestroy() {
         unregisterReceiver(packages)
@@ -84,7 +86,7 @@ private val tabs = listOf(
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
-fun App(refresh: Int, homePresses: Int, brief: Boolean, chat: String?, onChatShown: () -> Unit, onBriefShown: () -> Unit) {
+fun App(refresh: Int, homePresses: Int, goTo: Screen?, chat: String?, onChatShown: () -> Unit, onShown: () -> Unit) {
     var chatToOpen by remember { mutableStateOf<String?>(null) }
     var picture by remember { mutableStateOf<java.io.File?>(null) }
     var boards by remember { mutableIntStateOf(0) }
@@ -96,10 +98,12 @@ fun App(refresh: Int, homePresses: Int, brief: Boolean, chat: String?, onChatSho
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val open: (AppEntry) -> Unit = { if (!Device.open(context, it)) missing = it }
 
+    val signIn = { screen = Screen.SignIn }
+    val home = { screen = Screen.Home }
     LaunchedEffect(homePresses) {
         if (homePresses > 0) { missing = null; picture = null; screen = Screen.Home; pager.scrollToPage(0) }
     }
-    LaunchedEffect(brief) { if (brief) { screen = Screen.Brief; onBriefShown() } }
+    LaunchedEffect(goTo) { if (goTo != null) { screen = goTo; onShown() } }
     LaunchedEffect(chat) { if (chat != null) { chatToOpen = chat; screen = Screen.Inbox; onChatShown() } }
     LaunchedEffect(pager.currentPage) { focus.clearFocus() }
     // A home screen has nowhere to go back to.
@@ -110,8 +114,8 @@ fun App(refresh: Int, homePresses: Int, brief: Boolean, chat: String?, onChatSho
             Screen.Home -> Column(Modifier.fillMaxSize()) {
                 HorizontalPager(pager, Modifier.weight(1f)) { page ->
                     when (page) {
-                        0 -> DashboardTab(refresh) { screen = Screen.SignIn }
-                        1 -> GoalsTab({ picture = it }, boards)
+                        0 -> DashboardTab(refresh, signIn) { screen = it }
+                        1 -> GoalsTab({ picture = it }, boards) { screen = Screen.Focus }
                         else -> BusinessTab(refresh, open) { screen = it }
                     }
                 }
@@ -121,13 +125,20 @@ fun App(refresh: Int, homePresses: Int, brief: Boolean, chat: String?, onChatSho
                     onSearch = { screen = Screen.Search },
                 )
             }
-            Screen.SignIn -> SignInScreen({ screen = Screen.Home }) { screen = Screen.Home }
+            Screen.SignIn -> SignInScreen(true, home, home)
+            Screen.SignInHq -> SignInScreen(false, home) { screen = Screen.Ads }
             Screen.Inbox -> InboxScreen(refresh, chatToOpen, open) { chatToOpen = null; screen = Screen.Home }
-            Screen.VoiceBrief -> VoiceBriefScreen({ screen = Screen.SignIn }) { screen = Screen.Home }
-            Screen.Approvals -> ApprovalsScreen({ screen = Screen.SignIn }) { screen = Screen.Home }
-            Screen.Brief -> BriefScreen({ screen = it }) { screen = Screen.Home }
-            Screen.Ads -> AdsScreen({ screen = Screen.SignIn }) { screen = Screen.Home }
-            Screen.Video -> VideoScreen { screen = Screen.Home }
+            Screen.VoiceBrief -> VoiceBriefScreen(signIn, home)
+            Screen.Approvals -> ApprovalsScreen(signIn, home)
+            Screen.Brief -> BriefScreen({ screen = it }, home)
+            Screen.Ads -> AdsScreen({ screen = Screen.SignInHq }, home)
+            Screen.Designer -> StudioScreen(false, signIn, { screen = Screen.Brand }, home)
+            Screen.Video -> StudioScreen(true, signIn, { screen = Screen.Brand }, home)
+            Screen.Brand -> BrandScreen(signIn, home)
+            Screen.Radar -> RadarScreen(signIn, home)
+            Screen.Social -> SocialScreen(signIn, home)
+            Screen.Focus -> FocusScreen(home)
+            Screen.Apps -> AppsScreen(refresh, open, home)
             Screen.Search -> SearchScreen(refresh, open, { screen = Screen.Inbox }) { screen = Screen.Home }
         }
         picture?.let { f -> Box(Modifier.fillMaxSize().background(C.bg)) { PictureScreen(f) { picture = null; boards++ } } }

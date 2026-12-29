@@ -4,8 +4,6 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class Draft(val style: String, val brief: String, val clips: List<String>)
-
 /** Everything typed or saved stays on the phone. */
 class Store(c: Context) {
     private val p = c.getSharedPreferences("doomless", Context.MODE_PRIVATE)
@@ -20,9 +18,6 @@ class Store(c: Context) {
     var hqSession: String?
         get() = p.getString("hq_session", null)
         set(v) = p.edit().putString("hq_session", v).apply()
-    var hqCache: String?
-        get() = p.getString("hq_cache", null)
-        set(v) = p.edit().putString("hq_cache", v).apply()
     var inbox: String
         get() = p.getString("inbox", null) ?: "[]"
         set(v) = p.edit().putString("inbox", v).apply()
@@ -46,9 +41,6 @@ class Store(c: Context) {
     var signInSites: Set<String>
         get() = p.getStringSet("sign_in_sites", emptySet())!!.toSet()
         set(v) = p.edit().putStringSet("sign_in_sites", v).apply()
-    var lights: String
-        get() = p.getString("lights", null) ?: "{}"
-        set(v) = p.edit().putString("lights", v).apply()
     var briefedOn: String
         get() = p.getString("briefed_on", null) ?: ""
         set(v) = p.edit().putString("briefed_on", v).apply()
@@ -57,20 +49,22 @@ class Store(c: Context) {
         get() = p.getStringSet("saved_ads", emptySet())!!.toSet()
         set(v) = p.edit().putStringSet("saved_ads", v).apply()
 
-    var drafts: List<Draft>
-        get() {
-            val a = JSONArray(p.getString("drafts", "[]"))
-            return List(a.length()) { i ->
-                val o = a.getJSONObject(i)
-                val clips = o.getJSONArray("clips")
-                Draft(o.getString("style"), o.getString("brief"), List(clips.length()) { clips.getString(it) })
-            }
-        }
-        set(v) {
-            val a = JSONArray()
-            v.forEach {
-                a.put(JSONObject().put("style", it.style).put("brief", it.brief).put("clips", JSONArray(it.clips)))
-            }
-            p.edit().putString("drafts", a.toString()).apply()
-        }
+    /** Prasanna's Control Center, the same way. */
+    var ccUrl: String
+        get() = p.getString("cc_url", null) ?: "https://prasanna-control-center-production.up.railway.app"
+        set(v) = p.edit().putString("cc_url", v).apply()
+    var ccSession: String?
+        get() = p.getString("cc_session", null)
+        set(v) = p.edit().putString("cc_session", v).apply()
+    var numbersCache: String?
+        get() = p.getString("numbers", null)
+        set(v) = p.edit().putString("numbers", v).apply()
+    /** Habits, key results and reviews. */
+    var focus: String
+        get() = p.getString("focus", null) ?: "{}"
+        set(v) = p.edit().putString("focus", v).apply()
+    /** Packages of the extra apps on the Business tab, in the order they were added. */
+    var pinned: List<String>
+        get() = p.getString("pinned", null)?.split('\n')?.filter { it.isNotEmpty() }.orEmpty()
+        set(v) = p.edit().putString("pinned", v.joinToString("\n")).apply()
 }

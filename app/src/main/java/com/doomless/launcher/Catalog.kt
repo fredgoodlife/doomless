@@ -34,6 +34,13 @@ object Icons {
     const val SEND = "M4 12l16-8-5 16-4-6zM11 14l9-10"
     const val MIC = "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"
     const val STOP = "M7 7h10v10H7z"
+    const val MUSIC = "M9 18V5l10-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"
+    const val PODCAST = "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM11 15l-1 6h4l-1-6M6 17a8 8 0 1 1 12 0"
+    const val BRUSH = "M20 4L10 14M20 4l-7 12-3-2zM10 14c-3 0-3 5-7 5 4 3 9 1 9-3"
+    const val PALETTE = "M12 3a9 9 0 1 0 0 18c2 0 1.500-2.500 1-3.500-.6-1.500.4-2.500 2-2.500h2.500A3.500 3.500 0 0 0 21 11.500C21 6.500 17 3 12 3zM8 11h.01M11 7.500h.01M15.500 8.500h.01"
+    const val RADAR = "M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8"
+    const val SHARE = "M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"
+    const val TREND = "M4 18l6-6 4 4 6-9M15 7h5v5"
     const val SAVE = "M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"
 }
 
@@ -58,14 +65,19 @@ object Catalog {
         AppEntry("Maps", Icons.MAPS, listOf("com.google.android.apps.maps")),
         AppEntry("Settings", Icons.SETTINGS, listOf("com.android.settings")),
     )
-    val searchable = ais + utilities
+    /** Things to listen to: they have an end, or play while you work. */
+    val media = listOf(
+        AppEntry("Spotify", Icons.MUSIC, listOf("com.spotify.music")),
+        AppEntry("Podcasts", Icons.PODCAST, listOf("au.com.shiftyjelly.pocketcasts", "de.danoeh.antennapod", "fm.castbox.audiobook.radio.podcast", "com.bambuna.podcastaddict")),
+    )
+    val searchable = ais + media + utilities
     val phone = utilities.first { it.name == "Phone" }
 
     /** Where new versions of Doomless are published. */
     const val UPDATES = "https://raw.githubusercontent.com/fredgoodlife/doomless-releases/main/latest.json"
 
-    /** Growth HQ clients shown on the phone, in this order. Add an id here to show another one. */
-    val clients = listOf("nu-mind", "hunter-gather")
+    /** Whose deck Ads Tinder shows, as Growth HQ calls it. */
+    const val client = "prasanna"
 
     /** Whose notifications land in the unified inbox. */
     val inboxApps = mapOf(

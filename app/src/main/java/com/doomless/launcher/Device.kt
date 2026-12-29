@@ -121,6 +121,15 @@ object Device {
     }
 
     /** Set-up only. Phones we ship will arrive with the apps already on them. */
+    /** Every app on the phone that could get a button: no feeds, no browsers, nothing Doomless already shows. */
+    fun choices(c: Context): List<AppEntry> {
+        val shown = (Catalog.searchable + Catalog.channels).flatMap { it.packages } + Catalog.feeds + Catalog.browsers + BROWSER + c.packageName
+        val pm = c.packageManager
+        return pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0).map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
+            .distinctBy { it.first }.filter { it.first !in shown }.sortedBy { it.second.lowercase() }.map { (pkg, name) -> AppEntry(name, Icons.AI, listOf(pkg)) }
+    }
+    fun pinned(c: Context): List<AppEntry> = Store(c).pinned.let { want -> if (want.isEmpty()) emptyList() else choices(c).let { all -> want.mapNotNull { p -> all.firstOrNull { it.packages.first() == p } } } }
+
     fun install(c: Context, app: AppEntry) =
         start(c, Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${app.packages.first()}")))
 

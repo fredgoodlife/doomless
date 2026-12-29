@@ -1,6 +1,5 @@
 package com.doomless.launcher
 
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
@@ -79,8 +78,7 @@ private fun RealAds(onSignIn: () -> Unit, onBack: () -> Unit) {
     val c = LocalContext.current
     val hq = remember { Hq(c) }
     val scope = rememberCoroutineScope()
-    val names = remember { hq.cached()?.second?.associate { it.id to it.name }.orEmpty() }
-    var client by remember { mutableStateOf(Catalog.clients.first()) }
+    val client = Catalog.client
     var cards by remember(client) { mutableStateOf<List<SwipeCard>?>(null) }
     var note by remember(client) { mutableStateOf<String?>(null) }
     var last by remember(client) { mutableStateOf<SwipeCard?>(null) }
@@ -91,9 +89,6 @@ private fun RealAds(onSignIn: () -> Unit, onBack: () -> Unit) {
     playing?.let { url -> return VideoPlayer(url) { playing = null } }
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
         TopBar("Ads Tinder", onBack)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Catalog.clients.forEach { id -> Pill(names[id] ?: id, client == id) { client = id } }
-        }
         note?.let {
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(it, Modifier.weight(1f), style = Small)
@@ -123,18 +118,18 @@ private fun RealAds(onSignIn: () -> Unit, onBack: () -> Unit) {
                     }
                 },
                 onOpen = { card -> val ad = card.real!!; if (ad.type == "video" && ad.media != null) playing = ad.media else Device.link(c, ad.url) },
-                done = { Text("You're through the deck.", style = Title); Text("New ads arrive Monday, Wednesday and Friday morning.", Modifier.padding(top = 8.dp), style = Body.copy(color = C.muted)) },
+                done = { Text("You're through the deck.", style = Title); Text("New ads for Prasanna arrive Monday, Wednesday and Friday morning.", Modifier.padding(top = 8.dp), style = Body.copy(color = C.muted)) },
             )
         }
     }
 }
 
 @Composable
-private fun VideoPlayer(url: String, onClose: () -> Unit) {
+fun VideoPlayer(url: String, onClose: () -> Unit) {
     var failed by remember { mutableStateOf(false) }
     androidx.activity.compose.BackHandler(onBack = onClose)
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
-        TopBar("Ad", onClose)
+        TopBar("Video", onClose)
         if (failed) Text("This video isn't available any more.", Modifier.padding(top = 20.dp), style = Body.copy(color = C.muted))
         else Box(Modifier.weight(1f).fillMaxWidth().padding(bottom = 20.dp), Alignment.Center) {
             androidx.compose.ui.viewinterop.AndroidView({ ctx ->
@@ -291,67 +286,6 @@ private fun SavedAds(ads: List<Ad>, onRemove: (String) -> Unit) {
     }
 }
 
-// ---------- AI Video Editor ----------
-
-@Composable
-fun VideoScreen(onBack: () -> Unit) {
-    val c = LocalContext.current
-    val store = Store(c)
-    var drafts by remember { mutableStateOf(store.drafts) }
-    var clips by remember { mutableStateOf(emptyList<String>()) }
-    var style by remember { mutableStateOf("UGC") }
-    var brief by remember { mutableStateOf("") }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        uris.forEach { runCatching { c.contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
-        if (uris.isNotEmpty()) clips = uris.map { it.toString() }
-    }
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
-        TopBar("AI Video Editor", onBack)
-        Column(Modifier.verticalScroll(rememberScrollState())) {
-            Card(Modifier.padding(top = 8.dp).clickable { pick.launch(arrayOf("video/*")) }) {
-                Text(if (clips.isEmpty()) "Pick clips" else count(clips.size, "clip"), style = Heading)
-                Text(if (clips.isEmpty()) "Choose the footage to cut" else "Tap to change", style = Small.copy(fontSize = 14.sp))
-            }
-            Row(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("UGC", "Founder", "Demo").forEach { Pill(it, style == it) { style = it } }
-            }
-            BasicTextField(
-                brief, { brief = it },
-                Modifier.fillMaxWidth().semantics { contentDescription = "Describe the edit" },
-                textStyle = Body, cursorBrush = SolidColor(C.accent),
-                decorationBox = { inner ->
-                    Box(Modifier.fillMaxWidth().heightIn(min = 150.dp).background(C.card, RoundedCornerShape(24.dp)).padding(20.dp)) {
-                        if (brief.isEmpty()) Text("Describe the edit: hook, length, captions, mood", style = Body.copy(color = C.muted))
-                        inner()
-                    }
-                },
-            )
-            Spacer(Modifier.height(14.dp))
-            Pill("Save draft", brief.isNotBlank() || clips.isNotEmpty(), Modifier.fillMaxWidth()) {
-                if (brief.isNotBlank() || clips.isNotEmpty()) {
-                    drafts = listOf(Draft(style, brief.trim(), clips)) + drafts
-                    store.drafts = drafts
-                    brief = ""; clips = emptyList()
-                }
-            }
-            Text("The AI edit isn't connected yet. Drafts stay on this phone until it is.", Modifier.padding(top = 12.dp, bottom = 20.dp), style = Small)
-            drafts.forEachIndexed { i, d ->
-                Card(Modifier.padding(bottom = 12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("${d.style} · ${count(d.clips.size, "clip")}", style = Small)
-                            if (d.brief.isNotEmpty()) Text(d.brief, Modifier.padding(top = 4.dp), style = Body)
-                        }
-                        RoundButton(Icons.CROSS, "Delete draft") { drafts = drafts.filterIndexed { j, _ -> j != i }; store.drafts = drafts }
-                    }
-                }
-            }
-        }
-    }
-}
-
-private fun count(n: Int, noun: String) = "$n $noun${if (n == 1) "" else "s"}"
-
 // ---------- Search ----------
 
 @Composable
@@ -409,7 +343,8 @@ private fun PhoneControls(controlled: Boolean, onChange: () -> Unit) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { links = Device.getsLinks(c) }
     if (!links) Control("Links from other apps don't open here", "Choose Doomless once, and they will.", "Fix") { ask.launch(Device.askForLinks(c)) }
     if (!Device.hasScreenLock(c)) Control("No screen lock", "Work email and calendars won't sync without one.", "Set one") { Device.setScreenLock(c) }
-    if (Hq(c).signedIn) { var on by remember { mutableStateOf(true) }; if (on) Control("Growth HQ connected", "Results, ads and approvals come from it.", "Sign out") { Hq(c).signOut(); on = false } }
+    if (Cc(c).signedIn) { var on by remember { mutableStateOf(true) }; if (on) Control("Prasanna connected", "Numbers, approvals, brand, studio and radar come from it.", "Sign out") { Cc(c).signOut(); on = false } }
+    if (Hq(c).signedIn) { var on by remember { mutableStateOf(true) }; if (on) Control("Growth HQ connected", "Ads Tinder and AI vision boards come from it.", "Sign out") { Hq(c).signOut(); on = false } }
     Pill(if (confirm) "Tap again to release this phone" else "Release control (test only)", false, Modifier.padding(vertical = 20.dp)) {
         if (confirm) { Device.release(c); onChange(); confirm = false } else confirm = true
     }

@@ -10,18 +10,12 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-class SignedOut : Exception("Sign in to Growth HQ again")
+class SignedOut : Exception("Sign in again")
 
-data class Numbers(val kpi: Double?, val kpiPrev: Double?, val sales: Double?, val salesPrev: Double?, val spend: Double, val spendPrev: Double, val newCustomers: Int?, val newPrev: Int?)
-data class ClientResult(
-    val id: String, val name: String, val currency: String, val light: String, val reasons: List<String>,
-    val kpi: String, val target: Double?, val week: Numbers, val today: Numbers, val salesMissing: Boolean,
-)
 data class SwipeCard(
     val id: Int, val brand: String, val url: String, val media: String?, val type: String, val headline: String?,
     val body: String?, val days: Int?, val reach: String?, val why: String?, val hasThumb: Boolean,
 )
-data class Approval(val id: Int, val clientId: String, val client: String, val title: String, val role: String, val text: String, val images: List<Int>, val videos: Int)
 
 /** Talks to Growth HQ with the same sign-in and the same addresses its own web app uses. */
 class Hq(private val c: Context) {
@@ -76,43 +70,7 @@ class Hq(private val c: Context) {
         } catch (e: Exception) { "Couldn't reach Growth HQ. Check the address and your connection" }
     }
 
-    fun signOut() { store.hqSession = null; store.hqCache = null }
-
-    /** Fresh results, also kept on the phone so the Dashboard has something to show offline. */
-    suspend fun results(): List<ClientResult> {
-        val all = json("/api/overview").getJSONArray("clients").objects()
-        val mine = JSONArray()
-        Catalog.clients.forEach { id -> all.firstOrNull { it.getString("id") == id }?.let { mine.put(slim(it)) } }
-        store.hqCache = JSONObject().put("at", System.currentTimeMillis()).put("clients", mine).toString()
-        return mine.objects().map(::client)
-    }
-    fun cached(): Pair<Long, List<ClientResult>>? = store.hqCache?.let {
-        runCatching { val o = JSONObject(it); o.getLong("at") to o.getJSONArray("clients").objects().map(::client) }.getOrNull()
-    }
-
-    private fun slim(o: JSONObject): JSONObject {
-        val s = o.getJSONObject("score"); val p = s.getJSONObject("periods")
-        return JSONObject().put("id", o.getString("id")).put("name", o.getString("name")).put("currency", o.getString("currency"))
-            .put("kpi", o.optString("kpi", "roas")).put("target_value", o.opt("target_value")).put("has_sales", o.optBoolean("has_sales"))
-            .put("score", JSONObject().put("light", s.getString("light")).put("reasons", s.getJSONArray("reasons"))
-                .put("periods", JSONObject().put("d7", p.getJSONObject("d7")).put("today", p.getJSONObject("today"))))
-    }
-
-    private fun client(o: JSONObject): ClientResult {
-        val s = o.getJSONObject("score"); val p = s.getJSONObject("periods"); val kpi = o.getString("kpi")
-        fun numbers(period: JSONObject): Numbers {
-            val a = period.getJSONObject("cur"); val b = period.getJSONObject("prev")
-            fun sales(x: JSONObject) = x.num("sales")?.takeIf { x.optInt("orders") > 0 || it > 0 }
-            return Numbers(a.num(kpi), b.num(kpi), sales(a), sales(b), a.num("total_spend") ?: 0.0, b.num("total_spend") ?: 0.0,
-                a.num("new_customers")?.toInt(), b.num("new_customers")?.toInt())
-        }
-        val week = numbers(p.getJSONObject("d7"))
-        return ClientResult(
-            o.getString("id"), o.getString("name"), o.getString("currency"), s.getString("light"),
-            s.getJSONArray("reasons").let { r -> List(r.length()) { r.getString(it) } }, kpi, o.num("target_value"),
-            week, numbers(p.getJSONObject("today")), o.optBoolean("has_sales") && week.sales == null,
-        )
-    }
+    fun signOut() { store.hqSession = null }
 
     suspend fun deck(client: String): List<SwipeCard> = json("/api/clients/$client/swipes").getJSONArray("cards").objects().map {
         SwipeCard(it.getInt("id"), it.getString("brand"), it.getString("ad_url"), it.str("media_url"), it.str("media_type") ?: "video",
@@ -120,23 +78,6 @@ class Hq(private val c: Context) {
     }
     /** like | pass | undo. Returns how many strategists were briefed. */
     suspend fun swipe(id: Int, verdict: String): Int = json("/api/swipes/$id", "POST", JSONObject().put("verdict", verdict)).optInt("briefed")
-
-    suspend fun approvals(): List<Approval> = json("/api/approvals").getJSONArray("approvals").objects()
-        .filter { it.optString("client_id") in Catalog.clients }.map {
-            val outs = it.optJSONArray("outputs")?.objects().orEmpty()
-            Approval(it.getInt("id"), it.getString("client_id"), it.str("client_name") ?: "", it.getString("title"), it.str("agent_role") ?: "",
-                it.str("deliverable") ?: it.str("description") ?: "", outs.filter { o -> o.optString("kind") == "image" }.map { o -> o.getInt("id") },
-                outs.count { o -> o.optString("kind") == "video" })
-        }
-    suspend fun verdict(id: Int, verdict: String, note: String?) { json("/api/tasks/$id/verdict", "POST", JSONObject().put("verdict", verdict).put("note", note ?: "")) }
-
-    /** Hands an idea to every strategist who is switched on for this client. Returns how many. */
-    suspend fun brief(client: String, words: String, format: String): Int {
-        val first = words.lineSequence().first().substringBefore(". ").trim().trimEnd('.')
-        val title = "Voice brief: " + if (first.length > 80) first.take(80).substringBeforeLast(' ') + "…" else first
-        val text = "Fred's voice brief, spoken on his phone, so a word may be misheard. Turn it into a proper brief within the client's rules.\n\nFormat: $format\n\n$words"
-        return json("/api/tasks", "POST", JSONObject().put("client_id", client).put("title", title).put("description", text).put("agent_roles", JSONArray(listOf("strategist", "strategist_gemini")))).getJSONArray("tasks").length()
-    }
 
     suspend fun image(path: String): Bitmap? = withContext(Dispatchers.IO) {
         val h = open(path)

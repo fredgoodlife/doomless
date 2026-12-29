@@ -14,7 +14,7 @@ android {
         targetSdk = 35
         // Rises with every automatic build, so a new one installs over the old one.
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt() + (System.getenv("DOOMLESS_BUMP") ?: "0").toInt()
-        versionName = "3.0.$versionCode"
+        versionName = "4.0.$versionCode"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

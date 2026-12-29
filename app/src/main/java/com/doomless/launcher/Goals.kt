@@ -45,14 +45,15 @@ import org.json.JSONObject
 import java.io.File
 
 @Composable
-fun GoalsTab(onPicture: (File) -> Unit, refresh: Int) = Page {
+fun GoalsTab(onPicture: (File) -> Unit, refresh: Int, onFocus: () -> Unit) = Page {
     val store = Store(LocalContext.current)
     VisionBoard(store, onPicture, refresh)
     GoalBlock("Vision") { GoalField(store, "vision", "Vision", "Where is this all going?", big = true) }
     GoalBlock("Mission") { GoalField(store, "mission", "Mission", "What do you do, and for whom?") }
-    GoalBlock("Top 3 goals for 2027") { repeat(3) { Numbered(it) { GoalField(store, "goal_$it", "Goal ${it + 1}", "Goal ${it + 1}") } } }
+    GoalBlock("Top 3 goals for 2027") { repeat(3) { Numbered(it) { GoalField(store, "goal_$it", "Goal ${it + 1}", "Goal ${it + 1}") } }; Spacer(Modifier.height(10.dp)); Pill("Measure them with key results", false, onClick = onFocus) }
     GoalBlock("3 daily non-negotiables") {
         repeat(3) { Numbered(it) { GoalField(store, "daily_$it", "Non-negotiable ${it + 1}", "Every day, no matter what") } }
+        Spacer(Modifier.height(10.dp)); Pill("Track them as habits", false, onClick = onFocus)
     }
 }
 

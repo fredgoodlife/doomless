@@ -46,7 +46,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
-fun DashboardTab(refresh: Int, onSignIn: () -> Unit) = Page {
+fun DashboardTab(refresh: Int, onSignIn: () -> Unit, go: (Screen) -> Unit) = Page {
     val c = LocalContext.current
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     LaunchedEffect(refresh) {
@@ -56,7 +56,7 @@ fun DashboardTab(refresh: Int, onSignIn: () -> Unit) = Page {
     Text(now.format(DateTimeFormatter.ofPattern("EEEE d MMMM")), Modifier.padding(bottom = 22.dp), style = Body.copy(fontSize = 17.sp, color = C.muted))
     CalendarCard(now.toLocalDate(), refresh, now.minute)
     Spacer(Modifier.height(14.dp))
-    Results(refresh, now.minute / 10, onSignIn)
+    Prasanna(now.toLocalDate(), refresh, now.minute / 10, onSignIn, go)
 }
 
 // ---------- calendar ----------
@@ -145,72 +145,100 @@ private fun loadEvents(c: Context, day: LocalDate, fromNow: Boolean): List<Event
     return out
 }
 
-// ---------- results ----------
+// ---------- Prasanna ----------
 
 fun lightColor(light: String) = when (light) { "green" -> C.good; "amber" -> Color(0xFFFFC247); "red" -> Color(0xFFFF5449); else -> C.muted }
 fun lightWord(light: String) = when (light) { "green" -> "On track"; "amber" -> "Watch"; "red" -> "Off track"; else -> "Not enough data" }
-fun money(x: Double, currency: String, cents: Boolean = false): String = NumberFormat.getCurrencyInstance(Locale.UK).run {
-    this.currency = Currency.getInstance(currency); minimumFractionDigits = if (cents) 2 else 0; maximumFractionDigits = minimumFractionDigits; format(x)
-}
-fun kpiName(kpi: String) = when (kpi) { "ncac" -> "New customer cost"; "cpa" -> "Cost per purchase"; "mer" -> "MER"; else -> "ROAS" }
-fun kpiValue(x: Double?, r: ClientResult) = when { x == null -> "No data"; r.kpi in listOf("ncac", "cpa") -> money(x, r.currency, true); else -> "%.2f".format(Locale.UK, x) }
+fun money(x: Double, currency: String): String = NumberFormat.getCurrencyInstance(Locale.UK).run { this.currency = Currency.getInstance(currency); maximumFractionDigits = 0; minimumFractionDigits = 0; format(x) }
+fun count(x: Double): String = NumberFormat.getIntegerInstance(Locale.UK).format(x)
 
 @Composable
-private fun Results(refresh: Int, tick: Int, onSignIn: () -> Unit) {
+private fun Prasanna(today: LocalDate, refresh: Int, tick: Int, onSignIn: () -> Unit, go: (Screen) -> Unit) {
     val c = LocalContext.current
-    val hq = remember { Hq(c) }
-    var connected by remember(refresh) { mutableStateOf(hq.signedIn) }
-    var today by remember { mutableStateOf(false) }
+    val cc = remember { Cc(c) }
+    val store = remember { Store(c) }
+    var connected by remember(refresh) { mutableStateOf(cc.signedIn) }
+    var period by remember { mutableStateOf("7 days") }
     var problem by remember { mutableStateOf<String?>(null) }
-    var results by remember { mutableStateOf(hq.cached()?.second) }
+    var days by remember { mutableStateOf(cc.cached()?.second.orEmpty()) }
+    var kept by remember { mutableStateOf(true) }
+    var desk by remember { mutableStateOf<Desk?>(null) }
+    var target by remember(refresh) { mutableStateOf(store.text("sales_target")) }
+    var setting by remember { mutableStateOf(false) }
     LaunchedEffect(refresh, tick, connected) {
         if (!connected) return@LaunchedEffect
-        try { results = hq.results(); problem = null }
+        try { val n = cc.numbers(); kept = n != null; if (n != null) days = n; desk = cc.desk(); problem = null }
         catch (e: SignedOut) { connected = false }
         catch (e: Exception) {
-            val at = hq.cached()?.first
-            problem = if (at == null) "Couldn't reach Growth HQ" else "Offline. Last updated ${Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM, HH:mm"))}"
+            val at = cc.cached()?.first
+            problem = if (at == null) "Couldn't reach Prasanna's Control Center" else "Offline. Last updated ${Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM, HH:mm"))}"
         }
     }
-    Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Results", Modifier.weight(1f), style = Heading)
-        if (connected) { Pill("7 days", !today) { today = false }; Spacer(Modifier.width(8.dp)); Pill("Today", today) { today = true } }
-    }
-    if (!connected) return Card { Text("See Nu Mind and Hunter & Gather here, with their traffic lights.", style = Body); Pill("Connect Growth HQ", true, Modifier.padding(top = 16.dp), onSignIn) }
+    Text("Prasanna", Modifier.padding(top = 10.dp, bottom = 10.dp), style = Heading)
+    if (!connected) return Card { Text("See Prasanna's sales, followers and what's waiting for you here.", style = Body); Pill("Connect Prasanna", true, Modifier.padding(top = 16.dp), onSignIn) }
     problem?.let { Text(it, Modifier.padding(bottom = 10.dp), style = Small) }
-    val list = results
-    if (list == null) { if (problem == null) Card { Text("Loading results…", style = Body.copy(color = C.muted)) }; return }
-    list.forEach { ResultCard(it, today) { Device.link(c, "${Store(c).hqUrl}/#c/${it.id}") } }
+    desk?.let { d ->
+        val lines = listOfNotNull(
+            d.waiting.size.takeIf { it > 0 }?.let { "$it waiting for you" to Screen.Approvals },
+            d.replies.size.takeIf { it > 0 }?.let { "$it repl${if (it == 1) "y" else "ies"} from your team" to Screen.Approvals },
+            d.newIdeas.takeIf { it > 0 }?.let { "$it new idea${if (it == 1) "" else "s"} on the radar" to Screen.Radar },
+        )
+        if (lines.isNotEmpty()) Card(Modifier.padding(bottom = 14.dp)) {
+            lines.forEach { (words, to) ->
+                Row(Modifier.fillMaxWidth().clickable { go(to) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { Text(words, Modifier.weight(1f), style = Body); Glyph(Icons.NEXT, 20.dp, C.accent) }
+            }
+        }
+    }
+    Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Today", "7 days", "Month").forEach { Pill(it, period == it) { period = it } } }
+    // Seven full days against the seven before; the month against the same days last month. Today is still running, so it isn't compared.
+    val from = when (period) { "Today" -> today; "7 days" -> today.minusDays(7); else -> today.withDayOfMonth(1) }
+    val to = if (period == "7 days") today.minusDays(1) else today
+    val was = when (period) { "Today" -> null; "7 days" -> today.minusDays(14) to today.minusDays(8); else -> today.minusMonths(1).let { it.withDayOfMonth(1) to it } }
+    fun now(k: String) = Numbers.sum(days, k, from, to)
+    fun change(k: String) = was?.let { Numbers.change(now(k), Numbers.sum(days, k, it.first, it.second)) }
+    val currency = days.lastOrNull()?.currency ?: "EUR"
+    val month = Numbers.sum(days, "sales", today.withDayOfMonth(1), today)
+    val goal = target.toDoubleOrNull()
+    Card(Modifier.padding(bottom = 14.dp)) {
+        val light = Numbers.monthLight(month, goal, today)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Sales", Modifier.weight(1f), style = Small)
+            if (light != "none") { Box(Modifier.size(12.dp).background(lightColor(light), CircleShape)); Text(lightWord(light), Modifier.padding(start = 8.dp), style = Small.copy(color = lightColor(light))) }
+        }
+        Row(verticalAlignment = Alignment.Bottom) {
+            val sales = now("sales")
+            Text(sales?.let { money(it, currency) } ?: "No data", style = Title.copy(fontSize = 38.sp, lineHeight = 44.sp, color = if (sales == null) C.muted else C.ink))
+            change("sales")?.let { Text(signed(it), Modifier.padding(start = 10.dp, bottom = 8.dp), style = Small.copy(color = if (it >= 0) C.good else C.accent)) }
+        }
+        if (!kept || days.none { "sales" in it.values }) Text("Sales arrive once Shopify is connected again.", Modifier.padding(top = 4.dp), style = Small)
+        if (setting) {
+            Field(target, "Monthly sales target", "Target for a month, like 20000", Modifier.padding(top = 14.dp)) { target = it.filter(Char::isDigit).take(9); store.setText("sales_target", target) }
+            Pill("Done", true, Modifier.padding(top = 10.dp)) { setting = false }
+        } else Text(goal?.let { "${month?.let { m -> "${(m / it * 100).roundToInt()}% of " } ?: ""}${money(it, currency)} target this month" } ?: "Set a monthly target", Modifier.clickable { setting = true }.padding(vertical = 8.dp), style = Body.copy(color = if (goal == null) C.accent else C.muted, fontSize = 15.sp))
+        Row(Modifier.padding(top = 8.dp)) {
+            Fact("Orders", now("orders")?.let(::count), change("orders"))
+            Fact("New customers", now("new_customers")?.let(::count), change("new_customers"))
+            Fact("Visits", now("visits")?.let(::count), change("visits"))
+        }
+    }
+    Card(Modifier.padding(bottom = 14.dp).clickable { go(Screen.Social) }) {
+        Text("Audience", Modifier.padding(bottom = 10.dp), style = Small)
+        val before = was?.second ?: today.minusDays(1)
+        Row {
+            fun total(k: String) = Numbers.latest(days, k, today)
+            fun grown(k: String) = total(k)?.let { a -> Numbers.latest(days, k, before)?.let { b -> (a - b).roundToInt() } }
+            Fact("Followers", total("ig_followers")?.let(::count), grown("ig_followers"), "")
+            Fact("Subscribers", total("email_subs")?.let(::count), grown("email_subs"), "")
+            Fact("Reach", now("ig_reach")?.let(::count), change("ig_reach"))
+        }
+    }
 }
 
-@Composable
-private fun ResultCard(r: ClientResult, today: Boolean, onClick: () -> Unit) = Card(Modifier.padding(bottom = 14.dp).clickable(onClick = onClick)) {
-    val n = if (today) r.today else r.week
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(r.name, Modifier.weight(1f), style = Heading)
-        Box(Modifier.size(12.dp).background(lightColor(r.light), CircleShape))
-        Text(lightWord(r.light), Modifier.padding(start = 8.dp), style = Small.copy(color = lightColor(r.light)))
-    }
-    Text(kpiName(r.kpi), Modifier.padding(top = 12.dp), style = Small)
-    Row(verticalAlignment = Alignment.Bottom) {
-        Text(kpiValue(n.kpi, r), style = Title.copy(fontSize = 34.sp, lineHeight = 40.sp))
-        r.target?.let { Text("target ${kpiValue(it, r)}", Modifier.padding(start = 10.dp, bottom = 7.dp), style = Small) }
-    }
-    if (r.salesMissing) Text("Store sales aren't reaching Growth HQ, so this light can't be trusted yet.", Modifier.padding(top = 4.dp), style = Small.copy(color = Color(0xFFFFC247)))
-    else if (!today) r.reasons.firstOrNull()?.let { Text(it, Modifier.padding(top = 4.dp), style = Small) }
-    Row(Modifier.padding(top = 14.dp)) {
-        Fact("Sales", n.sales?.let { money(it, r.currency) }, change(n.sales, n.salesPrev), true, today)
-        Fact("Ad spend", money(n.spend, r.currency), change(n.spend, n.spendPrev), null, today)
-        Fact("New customers", n.newCustomers?.toString(), change(n.newCustomers?.toDouble(), n.newPrev?.toDouble()), true, today)
-    }
-}
+private fun signed(n: Int, unit: String = "%") = "${if (n > 0) "+" else if (n < 0) "−" else ""}${abs(n)}$unit"
 
-private fun change(a: Double?, b: Double?) = if (a == null || b == null || b == 0.0) null else ((a - b) / abs(b) * 100).roundToInt()
-
-/** Today is still running, so it isn't compared with a full day. */
 @Composable
-private fun RowScope.Fact(name: String, value: String?, change: Int?, upIsGood: Boolean?, today: Boolean) = Column(Modifier.weight(1f)) {
+private fun RowScope.Fact(name: String, value: String?, change: Int?, unit: String = "%") = Column(Modifier.weight(1f)) {
     Text(name, style = Small)
     Text(value ?: "No data", style = Heading.copy(fontSize = 17.sp, color = if (value == null) C.muted else C.ink))
-    if (!today && change != null) Text("${if (change > 0) "+" else if (change < 0) "−" else ""}${abs(change)}%", style = Small.copy(color = when { upIsGood == null || change == 0 -> C.muted; (change > 0) == upIsGood -> C.good; else -> C.accent }))
+    if (change != null && change != 0) Text(signed(change, unit), style = Small.copy(color = if (change > 0) C.good else C.accent))
 }
