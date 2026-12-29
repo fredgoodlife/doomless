@@ -335,6 +335,7 @@ private fun PhoneControls(controlled: Boolean, onChange: () -> Unit) {
     if (!controlled) return Text("Test mode: Doomless doesn't control this phone yet, so nothing is blocked.", Modifier.padding(bottom = 20.dp), style = Small)
     Text("Doomless controls this phone. Feed apps and browsers are off.", style = Small)
     UpdateControl()
+    LockPicture()
     Control(if (locked) "App store locked" else "App store open", if (locked) "Nothing can be installed or updated until you unlock it." else "Lock it once your apps are on.", if (locked) "Unlock" else "Lock") {
         Device.lockStore(c, !locked); locked = Device.storeLocked(c)
     }
@@ -347,6 +348,25 @@ private fun PhoneControls(controlled: Boolean, onChange: () -> Unit) {
     if (Hq(c).signedIn) { var on by remember { mutableStateOf(true) }; if (on) Control("Growth HQ connected", "Ads Tinder and AI vision boards come from it.", "Sign out") { Hq(c).signOut(); on = false } }
     Pill(if (confirm) "Tap again to release this phone" else "Release control (test only)", false, Modifier.padding(vertical = 20.dp)) {
         if (confirm) { Device.release(c); onChange(); confirm = false } else confirm = true
+    }
+}
+
+@Composable
+private fun LockPicture() {
+    val c = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var open by remember { mutableStateOf(false) }
+    var line by remember { mutableStateOf("A photo of yours, your goals, or plain black.") }
+    fun put(done: String, what: suspend () -> Unit) { line = "One moment…"; scope.launch { line = if (runCatching { what() }.isSuccess) done else "That didn't work. Try another picture." } }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> if (u != null) put("Your photo is on the lock screen.") { Look.photo(c, u) } }
+    Control("Lock screen picture", line, if (open) null else "Change") { open = true }
+    if (open) Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Pill("Photo", false) { pick.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+        Pill("My goals", false) {
+            val goals = (0..2).map { Store(c).text("goal_$it").trim() }.filter { it.isNotEmpty() }
+            if (goals.isEmpty()) line = "Write a goal on the Goals tab first." else put("Your goals are on the lock screen.") { Look.goals(c, goals) }
+        }
+        Pill("Black", false) { put("The lock screen is plain black.") { Look.goals(c, emptyList()) } }
     }
 }
 

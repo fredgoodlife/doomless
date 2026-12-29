@@ -128,7 +128,7 @@ class HomeTest {
         listOf("Inbox", "Designer", "Video Editor", "Brand", "Ads Radar", "Ads Tinder", "Social", "Approvals", "Focus").forEach { text(it) }
         listOf("Email", "Slack", "WhatsApp").forEach { assertFalse("$it has no icon of its own", d.hasObject(By.text(it))) }
         shot("3-business"); down(); down()
-        listOf("Voice brief", "Morning brief", "Camera", "Scan QR", "Claude", "ChatGPT", "Gemini", "Phone", "Spotify", "Podcasts", "Add apps").forEach { text(it) }
+        listOf("Voice brief", "Morning brief", "Camera", "Scan QR", "Claude", "ChatGPT", "Gemini", "Phone", "Authy", "Spotify", "Podcasts", "Add apps").forEach { text(it) }
         shot("3-business-apps")
         text("Spotify").click(); part("Spotify isn't on this phone yet"); text("Close").click()
         text("Add apps").click(); part("Give an app a button"); assertFalse("No feeds", Device.choices(c).any { it.packages.first() in Catalog.feeds + Catalog.browsers }); shot("3-add-apps")
@@ -288,6 +288,9 @@ class HomeTest {
         val web = c.packageManager.resolveActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.org")).addCategory(Intent.CATEGORY_BROWSABLE), 0)
         assertEquals("Links open in Doomless", LinkActivity::class.java.name, web?.activityInfo?.name)
         desc("Menu").click(); text("Phone"); assertFalse(d.hasObject(By.text("Browser"))); shot("9-search")
+        repeat(5) { if (d.findObject(By.text("Change")) == null) down() }; text("Change").click(); Store(c).setText("goal_0", "Double Prasanna"); val was = android.app.WallpaperManager.getInstance(c).getWallpaperId(android.app.WallpaperManager.FLAG_LOCK)
+        down(); text("My goals").click(); text("Your goals are on the lock screen."); assertNotEquals(was, android.app.WallpaperManager.getInstance(c).getWallpaperId(android.app.WallpaperManager.FLAG_LOCK)); Store(c).setText("goal_0", ""); shot("9-lock-picture")
+        d.sleep(); Thread.sleep(1500); d.wakeUp(); shot("9-lock-screen"); d.executeShellCommand("wm dismiss-keyguard"); Thread.sleep(1500)
         repeat(4) { down() }; text("Lock").click(); text("App store locked"); assertTrue(Device.storeLocked(c)); shot("9-controls")
         text("Unlock").click(); text("App store open"); assertFalse(Device.storeLocked(c)); text("No screen lock"); part("Doomless 4.0")
     }

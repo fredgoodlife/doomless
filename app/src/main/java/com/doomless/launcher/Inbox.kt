@@ -9,10 +9,12 @@ import android.app.Person
 import android.app.RemoteInput
 import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.provider.ContactsContract
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -189,6 +191,19 @@ object Inbox {
     fun openApp(c: Context, t: Chat): Boolean =
         runCatching { live[t.id]!!.notification.contentIntent.send(c, 0, null, null, null, null, startFromHere()) }.isSuccess ||
             runCatching { c.startActivity(c.packageManager.getLaunchIntentForPackage(t.pkg)!!) }.isSuccess
+
+    /**
+     * WhatsApp gives every contact its own call button in the phone book, and that starts the call straight away.
+     * Anywhere else (Messenger, groups, people who aren't a contact) the chat opens in its own app, where the call button is.
+     */
+    fun call(c: Context, t: Chat, video: Boolean): Boolean {
+        val kind = (if (t.pkg == "com.whatsapp.w4b") "vnd.com.whatsapp.w4b." else "vnd.com.whatsapp.") + if (video) "video.call" else "voip.call"
+        val id = if (t.app != "WhatsApp" || t.group) null else runCatching {
+            c.contentResolver.query(ContactsContract.Data.CONTENT_URI, arrayOf(ContactsContract.Data._ID), "${ContactsContract.Data.MIMETYPE}=? AND ${ContactsContract.Data.DISPLAY_NAME}=?", arrayOf("vnd.android.cursor.item/$kind", t.name), null)
+                ?.use { q -> if (q.count == 1 && q.moveToFirst()) q.getLong(0) else null } // two people with one name: let the chat decide
+        }.getOrNull()
+        return (id != null && runCatching { c.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(ContentUris.withAppendedId(ContactsContract.Data.CONTENT_URI, id), "vnd.android.cursor.item/$kind").setPackage(t.pkg)) }.isSuccess) || openApp(c, t)
+    }
 
     /** Used only by the automatic checks to post a pretend message. */
     const val CHECK_CHANNEL = "inbox_check"

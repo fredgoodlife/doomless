@@ -65,12 +65,12 @@ private fun ChatList(chats: List<Chat>, refresh: Int, onChat: (String) -> Unit, 
         }
         if (!allowed) Card(Modifier.padding(vertical = 8.dp)) {
             Text("Let your messages in", style = Heading)
-            Text("Doomless takes over the notifications from Email, Slack, WhatsApp and Messages and keeps the conversations here. They never leave this phone.", Modifier.padding(top = 6.dp, bottom = 16.dp), style = Body.copy(color = C.muted))
+            Text("Doomless takes over the notifications from Email, Slack, WhatsApp, Messenger and Messages and keeps the conversations here. They never leave this phone.", Modifier.padding(top = 6.dp, bottom = 16.dp), style = Body.copy(color = C.muted))
             Pill("Allow", true) { Inbox.ask(c) }
         }
         Field(q, "Search messages", "Search people and messages", Modifier.padding(top = 4.dp)) { q = it }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("All", "Unread", "Email", "Slack", "WhatsApp", "Messages").forEach { Pill(it, app == it) { app = it } }
+            listOf("All", "Unread", "Email", "Slack", "WhatsApp", "Messenger", "Messages").forEach { Pill(it, app == it) { app = it } }
         }
         val list = chats.filter { t ->
             (app == "All" || t.app == app || (app == "Unread" && t.unread)) &&
@@ -103,7 +103,14 @@ private fun ChatView(t: Chat, onBack: () -> Unit) {
     DisposableEffect(t.id) { Inbox.showing = t.id; onDispose { Inbox.showing = null } }
     LaunchedEffect(t.id, t.unread) { Inbox.markRead(c, t.id) }
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
-        TopBar(t.name, onBack) { Pill(if (sure) "Tap to remove" else "Remove", false) { if (sure) { Inbox.remove(c, t.id); onBack() } else sure = true } }
+        TopBar(t.name, onBack) {
+            if (t.app == "WhatsApp" || t.app == "Messenger") {
+                RoundButton(Icons.PHONE, "Call") { if (!Inbox.call(c, t, false)) note = "${t.app} isn't on this phone" }
+                Spacer(Modifier.width(8.dp))
+                RoundButton(Icons.CONTENT, "Video call") { if (!Inbox.call(c, t, true)) note = "${t.app} isn't on this phone" }
+                Spacer(Modifier.width(8.dp))
+            }
+            Pill(if (sure) "Sure?" else "Remove", false) { if (sure) { Inbox.remove(c, t.id); onBack() } else sure = true } }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), reverseLayout = true, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom)) {
             itemsIndexed(t.messages.asReversed()) { i, m ->
                 val before = t.messages.asReversed().getOrNull(i + 1)
@@ -189,6 +196,7 @@ private fun NewMessage(open: (AppEntry) -> Unit, onSent: (String) -> Unit, onBac
     fun send() {
         note = null
         if (app == "Slack") { open(Catalog.slack); return }
+        if (app == "Messenger") { open(Catalog.messenger); return }
         if (to.isBlank()) { note = "Who is it for?"; return }
         if (app == "Email") return go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + Uri.encode(to.trim()) + "?subject=" + Uri.encode(subject) + "&body=" + Uri.encode(words))).setPackage("com.google.android.gm"), Catalog.email)
         val number = international(c, to)
@@ -204,9 +212,9 @@ private fun NewMessage(open: (AppEntry) -> Unit, onSent: (String) -> Unit, onBac
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
         TopBar("New message", onBack)
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("WhatsApp", "Email", "Slack", "Text").forEach { Pill(it, app == it) { app = it } }
+            listOf("WhatsApp", "Email", "Slack", "Messenger", "Text").forEach { Pill(it, app == it) { app = it } }
         }
-        if (app != "Slack") {
+        if (app != "Slack" && app != "Messenger") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Field(to, "To", if (app == "Email") "Email address" else "Phone number", Modifier.weight(1f)) { to = it; name = "" }
                 Spacer(Modifier.width(10.dp))
@@ -219,7 +227,7 @@ private fun NewMessage(open: (AppEntry) -> Unit, onSent: (String) -> Unit, onBac
             Field(words, "Message", "Message", Modifier.padding(top = 10.dp), minHeight = 140) { words = it }
         }
         note?.let { Text(it, Modifier.padding(top = 12.dp), style = Body.copy(color = C.accent)) }
-        Pill(if (app == "Text") "Send" else if (app == "Slack") "Pick the person in Slack" else "Review and send in $app", true, Modifier.padding(top = 16.dp).fillMaxWidth()) { send() }
+        Pill(if (app == "Text") "Send" else if (app == "Slack" || app == "Messenger") "Pick the person in $app" else "Review and send in $app", true, Modifier.padding(top = 16.dp).fillMaxWidth()) { send() }
         if (app != "Text") Text("$app only lets its own app start a conversation. Replies come back here.", Modifier.padding(vertical = 14.dp), style = Small)
     }
 }

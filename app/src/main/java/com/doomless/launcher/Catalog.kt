@@ -41,6 +41,7 @@ object Icons {
     const val RADAR = "M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8"
     const val SHARE = "M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"
     const val TREND = "M4 18l6-6 4 4 6-9M15 7h5v5"
+    const val LOCK = "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"
     const val SAVE = "M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"
 }
 
@@ -48,10 +49,11 @@ object Catalog {
     val email = AppEntry("Email", Icons.MAIL, listOf("com.google.android.gm"))
     val slack = AppEntry("Slack", Icons.SLACK, listOf("com.Slack"))
     val whatsapp = AppEntry("WhatsApp", Icons.WHATSAPP, listOf("com.whatsapp", "com.whatsapp.w4b"))
+    val messenger = AppEntry("Messenger", Icons.WHATSAPP, listOf("com.facebook.orca"))
     val messages = AppEntry("Messages", Icons.WHATSAPP, listOf("com.google.android.apps.messaging"))
 
     /** They do the sending and receiving, without an icon of their own: people only see the Inbox. */
-    val channels = listOf(email, slack, whatsapp, messages)
+    val channels = listOf(email, slack, whatsapp, messenger, messages)
     val ais = listOf(
         AppEntry("Claude", Icons.AI, listOf("com.anthropic.claude")),
         AppEntry("ChatGPT", Icons.AI, listOf("com.openai.chatgpt")),
@@ -70,7 +72,8 @@ object Catalog {
         AppEntry("Spotify", Icons.MUSIC, listOf("com.spotify.music")),
         AppEntry("Podcasts", Icons.PODCAST, listOf("au.com.shiftyjelly.pocketcasts", "de.danoeh.antennapod", "fm.castbox.audiobook.radio.podcast", "com.bambuna.podcastaddict")),
     )
-    val searchable = ais + media + utilities
+    val authy = AppEntry("Authy", Icons.LOCK, listOf("com.authy.authy"))
+    val searchable = ais + authy + media + utilities
     val phone = utilities.first { it.name == "Phone" }
 
     /** Where new versions of Doomless are published. */
@@ -82,7 +85,7 @@ object Catalog {
     /** Whose notifications land in the unified inbox. */
     val inboxApps = mapOf(
         "com.whatsapp" to "WhatsApp", "com.whatsapp.w4b" to "WhatsApp", "com.Slack" to "Slack",
-        "com.google.android.gm" to "Email", "com.google.android.apps.messaging" to "Messages",
+        "com.google.android.gm" to "Email", "com.facebook.orca" to "Messenger", "com.google.android.apps.messaging" to "Messages",
     )
 
     /**

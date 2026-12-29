@@ -63,7 +63,7 @@ fun BusinessTab(refresh: Int, open: (AppEntry) -> Unit, go: (Screen) -> Unit) = 
     }
     key(refresh) {
         Group("Apps") {
-            (Catalog.ais + Catalog.phone + Catalog.media + Device.pinned(c)).forEach { Tile(it.name, icon = { AppIcon(it, 64.dp) }) { open(it) } }
+            (Catalog.ais + Catalog.phone + Catalog.authy + Catalog.media + Device.pinned(c)).forEach { Tile(it.name, icon = { AppIcon(it, 64.dp) }) { open(it) } }
             Tile("Add apps", icon = { IconTile(Icons.PLUS, 64.dp) }) { go(Screen.Apps) }
         }
     }

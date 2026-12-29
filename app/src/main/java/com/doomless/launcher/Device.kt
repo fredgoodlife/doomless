@@ -33,7 +33,7 @@ object Device {
         Catalog.browsers.forEach { hide(c, it, true) }
         preferOurs(c)
         runCatching { dpm(c).setApplicationRestrictions(admin(c), BROWSER, signInOnly(c)) }
-        listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO, Manifest.permission.SEND_SMS).forEach {
+        listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO, Manifest.permission.SEND_SMS, Manifest.permission.READ_CONTACTS).forEach {
             runCatching { dpm(c).setPermissionGrantState(admin(c), c.packageName, it, DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED) }
         }
     }

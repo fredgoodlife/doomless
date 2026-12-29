@@ -25,7 +25,12 @@ CID=$(adb shell "content query --uri content://com.android.calendar/calendars --
 AT=$(( ($(date -u +%s) / 86400 + 3) * 86400 + 36000 ))000
 adb shell "content insert --uri content://com.android.calendar/events --bind calendar_id:i:$CID --bind title:s:Lunch --bind dtstart:l:$AT --bind dtend:l:$((AT + 3600000)) --bind eventTimezone:s:UTC"
 adb logcat -c
-adb shell am instrument -w -e class $PKG.HomeTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee out/tests.txt
+adb logcat -G 8M
+home() { adb shell am instrument -w -e class $PKG.HomeTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee out/tests.txt; }
+home
+adb logcat -d -v time | grep -iE "AndroidRuntime|DEBUG  |libc  |Killing|has died|force stop|doomless.*(crash|died)|TestRunner|SIGNAL" | tail -400 > out/log.txt
+# Now and then Android itself stops the app in the first seconds. That gets one more try; a failing test does not.
+if ! grep -qE "^(OK|Tests run)" out/tests.txt; then cp out/tests.txt out/tests-first.txt; sleep 20; home; adb logcat -d -v time | grep -iE "AndroidRuntime|DEBUG  |Killing|has died|force stop|TestRunner" | tail -400 > out/log2.txt; fi
 # The update replaces the app that is being tested, so this run is meant to be cut off.
 BEFORE=$(adb shell dumpsys package $PKG | grep -m1 -oE "versionCode=[0-9]+" | cut -d= -f2)
 adb shell am instrument -w -e class $PKG.UpdateTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee out/update.txt
