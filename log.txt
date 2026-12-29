@@ -1,0 +1,277 @@
+12-29 19:52:38.146 D/AndroidRuntime( 6237): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 19:52:38.149 I/AndroidRuntime( 6237): Using default boot image
+12-29 19:52:38.149 I/AndroidRuntime( 6237): Leaving lock profiling enabled
+12-29 19:52:38.222 W/libc    ( 6237): Access denied finding property "ro.product.name_for_attestation"
+12-29 19:52:38.222 W/libc    ( 6237): Access denied finding property "ro.product.brand_for_attestation"
+12-29 19:52:38.222 W/libc    ( 6237): Access denied finding property "ro.product.model_for_attestation"
+12-29 19:52:38.223 D/AndroidRuntime( 6237): Calling main entry com.android.commands.am.Am
+12-29 19:52:38.226 I/ActivityManager(  550): Force stopping com.doomless.launcher appid=10192 user=0: start instr
+12-29 19:52:38.228 I/ActivityManager(  550): Killing 4310:com.doomless.launcher/u0a192 (adj 250): stop com.doomless.launcher due to start instr
+12-29 19:52:38.236 I/Zygote  (  360): Process 4310 exited due to signal 9 (Killed)
+12-29 19:52:38.544 I/TestRunner( 6252): run started: 23 tests
+12-29 19:52:38.545 I/TestRunner( 6252): started: a1_calendarWeeks(com.doomless.launcher.HomeTest)
+12-29 19:52:39.917 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:52:44.338 I/ActivityManager(  550): Killing 1190:com.google.android.apps.nexuslauncher/u0a168 (adj 0): user request after error
+12-29 19:52:44.349 I/Zygote  (  360): Process 1190 exited due to signal 9 (Killed)
+12-29 19:52:44.948 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:52:49.740 I/ActivityManager(  550): Force stopping com.google.android.youtube appid=10138 user=0: hiding pkg
+12-29 19:52:49.773 I/ActivityManager(  550): Killing 1968:com.google.android.youtube/u0a138 (adj 935): stop com.google.android.youtube due to hiding pkg
+12-29 19:52:49.779 I/ActivityManager(  550): Force stopping com.google.android.youtube appid=10138 user=0: pkg removed
+12-29 19:52:49.816 I/Zygote  (  360): Process 1968 exited due to signal 9 (Killed)
+12-29 19:52:49.955 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:52:55.103 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:52:59.146 I/TestRunner( 6252): finished: a1_calendarWeeks(com.doomless.launcher.HomeTest)
+12-29 19:53:00.112 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:53:00.801 I/TestRunner( 6252): started: a2_calendarEvent(com.doomless.launcher.HomeTest)
+12-29 19:53:05.456 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:53:07.010 D/NetworkMonitor/101( 1089): Forcing reevaluation for UID 10132. Dns signal count: 0
+12-29 19:53:07.394 I/TestRunner( 6252): finished: a2_calendarEvent(com.doomless.launcher.HomeTest)
+12-29 19:53:08.038 I/TestRunner( 6252): started: b1_goalsAndBoardFromWords(com.doomless.launcher.HomeTest)
+12-29 19:53:10.742 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:53:15.894 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:53:24.308 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:53:29.430 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:53:35.693 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:53:36.047 W/libc    ( 3210): Access denied finding property "persist.adb.tls_server.enable"
+12-29 19:53:36.047 W/libc    ( 3210): Access denied finding property "service.adb.tls.port"
+12-29 19:53:36.404 W/libc    ( 3210): Access denied finding property "persist.adb.tls_server.enable"
+12-29 19:53:36.407 W/libc    ( 3210): Access denied finding property "service.adb.tls.port"
+12-29 19:53:41.077 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:53:46.922 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:53:53.703 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:54:00.476 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:54:07.411 I/TestRunner( 6252): finished: b1_goalsAndBoardFromWords(com.doomless.launcher.HomeTest)
+12-29 19:54:07.425 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:54:08.135 I/TestRunner( 6252): started: c1_business(com.doomless.launcher.HomeTest)
+12-29 19:54:13.128 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:54:20.261 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:54:26.532 I/TestRunner( 6252): finished: c1_business(com.doomless.launcher.HomeTest)
+12-29 19:54:26.544 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:54:27.209 I/TestRunner( 6252): started: c2_inbox(com.doomless.launcher.HomeTest)
+12-29 19:54:33.345 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:54:40.062 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:54:45.357 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:54:55.210 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:55:00.424 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:55:07.267 D/NetworkMonitor/101( 1089): Forcing reevaluation for UID 10132. Dns signal count: 0
+12-29 19:55:09.256 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:55:10.034 I/ActivityManager(  550): Killing 7249:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+12-29 19:55:18.404 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:55:29.680 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:55:36.396 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:55:40.492 I/TestRunner( 6252): finished: c2_inbox(com.doomless.launcher.HomeTest)
+12-29 19:55:41.162 I/TestRunner( 6252): started: d1_signInAndNumbers(com.doomless.launcher.HomeTest)
+12-29 19:55:42.737 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:55:47.828 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:55:52.951 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:55:58.005 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:56:03.145 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:56:13.035 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:56:22.235 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:56:24.757 I/TestRunner( 6252): finished: d1_signInAndNumbers(com.doomless.launcher.HomeTest)
+12-29 19:56:25.483 I/TestRunner( 6252): started: e1_adsTinder(com.doomless.launcher.HomeTest)
+12-29 19:56:27.452 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:56:32.655 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:56:41.272 I/TestRunner( 6252): finished: e1_adsTinder(com.doomless.launcher.HomeTest)
+12-29 19:56:41.278 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:56:41.917 I/TestRunner( 6252): started: f1_approvals(com.doomless.launcher.HomeTest)
+12-29 19:56:48.943 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:56:51.256 W/libc    ( 3210): Access denied finding property "persist.adb.tls_server.enable"
+12-29 19:56:51.256 W/libc    ( 3210): Access denied finding property "service.adb.tls.port"
+12-29 19:56:51.669 I/init    (    0): Sending signal 9 to service 'exec 24 (/system/bin/lmkd --reinit)' (pid 8247) process group...
+12-29 19:56:54.205 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:57:03.334 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:57:07.329 I/TestRunner( 6252): finished: f1_approvals(com.doomless.launcher.HomeTest)
+12-29 19:57:08.173 I/TestRunner( 6252): started: f2_designer(com.doomless.launcher.HomeTest)
+12-29 19:57:08.367 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:57:14.751 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:57:22.921 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:57:29.436 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:57:33.270 I/TestRunner( 6252): finished: f2_designer(com.doomless.launcher.HomeTest)
+12-29 19:57:33.955 I/TestRunner( 6252): started: f3_video(com.doomless.launcher.HomeTest)
+12-29 19:57:35.518 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:57:41.072 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:57:50.314 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:57:54.337 I/TestRunner( 6252): finished: f3_video(com.doomless.launcher.HomeTest)
+12-29 19:57:55.117 I/TestRunner( 6252): started: f4_brand(com.doomless.launcher.HomeTest)
+12-29 19:57:56.666 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:58:01.887 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:58:06.876 I/TestRunner( 6252): finished: f4_brand(com.doomless.launcher.HomeTest)
+12-29 19:58:06.926 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:58:07.549 I/TestRunner( 6252): started: f5_radar(com.doomless.launcher.HomeTest)
+12-29 19:58:14.799 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:58:21.851 I/TestRunner( 6252): finished: f5_radar(com.doomless.launcher.HomeTest)
+12-29 19:58:21.865 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:58:22.522 I/TestRunner( 6252): started: f6_social(com.doomless.launcher.HomeTest)
+12-29 19:58:30.040 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:58:37.612 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:58:43.448 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:58:49.204 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:58:52.090 I/TestRunner( 6252): finished: f6_social(com.doomless.launcher.HomeTest)
+12-29 19:58:52.690 I/TestRunner( 6252): started: f7_focus(com.doomless.launcher.HomeTest)
+12-29 19:58:54.224 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:59:03.080 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:59:07.344 D/NetworkMonitor/101( 1089): Forcing reevaluation for UID 10132. Dns signal count: 0
+12-29 19:59:08.510 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:59:14.147 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:59:20.365 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:59:31.244 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:59:37.284 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:59:47.985 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:59:56.287 I/TestRunner( 6252): finished: f7_focus(com.doomless.launcher.HomeTest)
+12-29 19:59:56.294 D/OomAdjuster(  550): Not killing cached processes
+12-29 19:59:56.984 I/TestRunner( 6252): started: f8_focusMath(com.doomless.launcher.HomeTest)
+12-29 20:00:02.456 I/TestRunner( 6252): finished: f8_focusMath(com.doomless.launcher.HomeTest)
+12-29 20:00:02.463 D/OomAdjuster(  550): Not killing cached processes
+12-29 20:00:03.099 I/TestRunner( 6252): started: f9_research(com.doomless.launcher.HomeTest)
+12-29 20:00:09.407 D/OomAdjuster(  550): Not killing cached processes
+12-29 20:00:16.522 D/OomAdjuster(  550): Not killing cached processes
+12-29 20:00:25.837 D/OomAdjuster(  550): Not killing cached processes
+12-29 20:00:32.504 D/OomAdjuster(  550): Not killing cached processes
+12-29 20:00:43.913 D/OomAdjuster(  550): Not killing cached processes
+12-29 20:00:50.587 I/TestRunner( 6252): finished: f9_research(com.doomless.launcher.HomeTest)
+12-29 20:00:50.595 I/ActivityManager(  550): Killing 3152:com.android.chrome/u0a150 (adj 975): empty #17
+12-29 20:00:50.596 I/ActivityManager(  550): Killing 1723:com.google.android.apps.wellbeing/u0a121 (adj 985): empty #18
+12-29 20:00:50.596 I/ActivityManager(  550): Killing 2138:com.google.process.gapps/u0a128 (adj 985): empty #19
+12-29 20:00:50.604 I/ActivityManager(  550): Killing 3000:com.google.android.apps.wallpaper/u0a161 (adj 995): empty #20
+12-29 20:00:50.604 I/ActivityManager(  550): Killing 2423:com.google.android.as.oss/u0a120 (adj 995): empty #21
+12-29 20:00:50.604 I/ActivityManager(  550): Killing 2227:android.process.media/u0a87 (adj 999): empty #22
+12-29 20:00:50.604 I/ActivityManager(  550): Killing 4604:com.google.android.apps.messaging/u0a131 (adj 935): empty #23
+12-29 20:00:50.605 I/ActivityManager(  550): Killing 1947:com.google.android.apps.youtube.music/u0a154 (adj 935): empty #24
+12-29 20:00:50.605 I/ActivityManager(  550): Killing 4075:com.google.android.configupdater/u0a129 (adj 999): empty #25
+12-29 20:00:50.605 I/ActivityManager(  550): Killing 4123:com.google.android.gm/u0a145 (adj 945): empty #26
+12-29 20:00:50.606 I/ActivityManager(  550): Killing 4668:com.google.android.marvin.talkback/u0a139 (adj 945): empty #27
+12-29 20:00:50.606 I/ActivityManager(  550): Killing 2858:com.google.android.tts/u0a148 (adj 955): empty #28
+12-29 20:00:50.606 I/ActivityManager(  550): Killing 2266:com.google.android.partnersetup/u0a124 (adj 955): empty #29
+12-29 20:00:50.606 I/ActivityManager(  550): Killing 5099:com.google.android.webview/u0a133 (adj 999): empty #30
+12-29 20:00:50.606 I/ActivityManager(  550): Killing 4638:com.google.android.healthconnect.controller/u0a175 (adj 999): empty #31
+12-29 20:00:50.607 I/ActivityManager(  550): Killing 4593:com.android.emergency/u0a167 (adj 999): empty #32
+12-29 20:00:50.607 I/ActivityManager(  550): Killing 3108:com.google.android.documentsui/u0a98 (adj 999): empty #33
+12-29 20:00:50.607 I/ActivityManager(  550): Killing 3699:com.google.android.packageinstaller/u0a92 (adj 999): empty #34
+12-29 20:00:50.607 I/ActivityManager(  550): Killing 1915:com.google.android.devicelockcontroller/u0a191 (adj 999): empty #35
+12-29 20:00:50.607 I/ActivityManager(  550): Killing 4051:com.android.shell/2000 (adj 999): empty #36
+12-29 20:00:50.607 I/ActivityManager(  550): Killing 4006:com.android.dynsystem:dynsystem/1000 (adj 999): empty #37
+12-29 20:00:50.607 I/ActivityManager(  550): Killing 1978:com.android.managedprovisioning/u0a99 (adj 999): empty #38
+12-29 20:00:50.607 I/ActivityManager(  550): Killing 1395:com.google.android.cellbroadcastreceiver/u0a185 (adj 999): empty #39
+12-29 20:00:50.608 I/ActivityManager(  550): Killing 2668:com.android.imsserviceentitlement/u0a117 (adj 999): empty #40
+12-29 20:00:50.608 I/ActivityManager(  550): Killing 3957:com.android.dynsystem/1000 (adj 999): empty #41
+12-29 20:00:50.608 I/ActivityManager(  550): Killing 3869:com.android.camera2/u0a144 (adj 999): empty #42
+12-29 20:00:50.608 I/ActivityManager(  550): Killing 3749:com.google.android.onetimeinitializer/u0a126 (adj 999): empty #43
+12-29 20:00:50.608 I/ActivityManager(  550): Killing 2475:com.android.externalstorage/u0a85 (adj 999): empty #44
+12-29 20:00:50.608 I/ActivityManager(  550): Killing 3648:com.android.traceur/u0a116 (adj 999): empty #45
+12-29 20:00:50.608 I/ActivityManager(  550): Killing 1763:com.android.carrierdefaultapp/u0a108 (adj 999): empty #46
+12-29 20:00:50.608 I/ActivityManager(  550): Killing 1930:com.google.android.googlesdksetup/u0a158 (adj 999): empty #47
+12-29 20:00:50.608 I/ActivityManager(  550): Killing 1250:com.android.bluetooth/1002 (adj 999): empty #48
+12-29 20:00:50.609 I/ActivityManager(  550): Killing 1448:com.android.cellbroadcastreceiver/u0a90 (adj 999): empty #49
+12-29 20:00:50.609 I/ActivityManager(  550): Killing 2452:com.android.localtransport/1000 (adj 999): empty #50
+12-29 20:00:50.609 I/ActivityManager(  550): Killing 1821:com.android.printspooler/u0a104 (adj 999): empty #51
+12-29 20:00:50.609 I/ActivityManager(  550): Killing 1577:com.android.carrierconfig/u0a163 (adj 999): empty #52
+12-29 20:00:50.631 I/Zygote  (  360): Process 2138 exited due to signal 9 (Killed)
+12-29 20:00:50.660 I/Zygote  (  360): Process 3152 exited due to signal 9 (Killed)
+12-29 20:00:50.661 I/Zygote  (  360): Process 1723 exited due to signal 9 (Killed)
+12-29 20:00:50.689 I/Zygote  (  360): Process 3000 exited due to signal 9 (Killed)
+12-29 20:00:50.697 I/ActivityManager(  550): Killing 2039:com.android.keychain/1000 (adj 985): empty #17
+12-29 20:00:50.707 I/Zygote  (  360): Process 2423 exited due to signal 9 (Killed)
+12-29 20:00:50.788 I/Zygote  (  360): Process 4006 exited due to signal 9 (Killed)
+12-29 20:00:50.854 I/Zygote  (  360): Process 2858 exited due to signal 9 (Killed)
+12-29 20:00:50.891 I/Zygote  (  360): Process 3957 exited due to signal 9 (Killed)
+12-29 20:00:50.942 I/Zygote  (  360): Process 1763 exited due to signal 9 (Killed)
+12-29 20:00:51.018 I/Zygote  (  360): Process 4075 exited due to signal 9 (Killed)
+12-29 20:00:51.089 I/Zygote  (  360): Process 1448 exited due to signal 9 (Killed)
+12-29 20:00:51.089 I/Zygote  (  360): Process 1930 exited due to signal 9 (Killed)
+12-29 20:00:51.089 I/Zygote  (  360): Process 4123 exited due to signal 9 (Killed)
+12-29 20:00:51.098 I/Zygote  (  360): Process 4668 exited due to signal 9 (Killed)
+12-29 20:00:51.102 I/Zygote  (  360): Process 1821 exited due to signal 9 (Killed)
+12-29 20:00:51.112 I/Zygote  (  360): Process 3108 exited due to signal 9 (Killed)
+12-29 20:00:51.113 I/Zygote  (  360): Process 2452 exited due to signal 9 (Killed)
+12-29 20:00:51.139 I/Zygote  (  360): Process 1250 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 1395 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 1577 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 1915 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 1978 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 2039 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 2266 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 2668 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 3648 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 3699 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 3749 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 3869 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 4051 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 4593 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 4604 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 4638 exited due to signal 9 (Killed)
+12-29 20:00:51.140 I/Zygote  (  360): Process 5099 exited due to signal 9 (Killed)
+12-29 20:00:51.141 I/Zygote  (  360): Process 2475 exited due to signal 9 (Killed)
+12-29 20:00:51.155 I/Zygote  (  360): Process 1947 exited due to signal 9 (Killed)
+12-29 20:00:51.155 I/Zygote  (  360): Process 2227 exited due to signal 9 (Killed)
+12-29 20:00:51.358 I/TestRunner( 6252): started: g1_briefAndAlerts(com.doomless.launcher.HomeTest)
+12-29 20:01:05.257 I/TestRunner( 6252): finished: g1_briefAndAlerts(com.doomless.launcher.HomeTest)
+12-29 20:01:05.911 I/TestRunner( 6252): started: g2_aiBoard(com.doomless.launcher.HomeTest)
+12-29 20:01:14.825 I/TestRunner( 6252): finished: g2_aiBoard(com.doomless.launcher.HomeTest)
+12-29 20:01:15.519 I/TestRunner( 6252): started: g3_voiceBrief(com.doomless.launcher.HomeTest)
+12-29 20:01:31.141 W/libc    ( 3210): Access denied finding property "persist.adb.tls_server.enable"
+12-29 20:01:31.141 W/libc    ( 3210): Access denied finding property "service.adb.tls.port"
+12-29 20:01:37.124 I/TestRunner( 6252): finished: g3_voiceBrief(com.doomless.launcher.HomeTest)
+12-29 20:01:37.876 I/TestRunner( 6252): started: h2_scannerOpens(com.doomless.launcher.HomeTest)
+12-29 20:01:48.776 I/TestRunner( 6252): finished: h2_scannerOpens(com.doomless.launcher.HomeTest)
+12-29 20:01:49.468 I/TestRunner( 6252): started: i1_blocking(com.doomless.launcher.HomeTest)
+12-29 20:02:20.141 I/init    (    0): Sending signal 9 to service 'idmap2d' (pid 9835) process group...
+12-29 20:02:20.155 I/init    (    0): Service 'idmap2d' (pid 9835) received signal 9
+12-29 20:02:25.289 I/TestRunner( 6252): finished: i1_blocking(com.doomless.launcher.HomeTest)
+12-29 20:02:26.302 I/TestRunner( 6252): started: i2_linkRules(com.doomless.launcher.HomeTest)
+12-29 20:02:32.562 I/TestRunner( 6252): finished: i2_linkRules(com.doomless.launcher.HomeTest)
+12-29 20:02:33.219 I/TestRunner( 6252): started: j1_signInWindow(com.doomless.launcher.HomeTest)
+12-29 20:02:43.088 I/ActivityManager(  550): Killing 10025:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a192i1 (adj 0): isolated not needed
+12-29 20:02:43.113 I/Zygote  ( 1070): Process 10025 exited due to signal 9 (Killed)
+12-29 20:02:57.245 I/ActivityManager(  550): Killing 10213:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a150i-8999 (adj 0): isolated not needed
+12-29 20:02:57.285 I/ActivityManager(  550): Killing 10236:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0a150i-8997 (adj 0): isolated not needed
+12-29 20:02:57.305 I/ActivityManager(  550): Killing 10224:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0a150i-8998 (adj 0): isolated not needed
+12-29 20:02:57.308 I/Zygote  (10118): Process 10236 exited due to signal 9 (Killed)
+12-29 20:03:14.791 E/TestRunner( 6252): failed: j1_signInWindow(com.doomless.launcher.HomeTest)
+12-29 20:03:14.792 E/TestRunner( 6252): ----- begin exception -----
+12-29 20:03:14.792 E/TestRunner( 6252): java.lang.AssertionError: Not on screen: First page
+12-29 20:03:14.792 E/TestRunner( 6252): 	at com.doomless.launcher.HomeTest.miss(HomeTest.kt:54)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at com.doomless.launcher.HomeTest.text(HomeTest.kt:51)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at com.doomless.launcher.HomeTest.j1_signInWindow(HomeTest.kt:310)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+12-29 20:03:14.792 E/TestRunner( 6252): 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-29 20:03:14.792 E/TestRunner( 6252): ----- end exception -----
+12-29 20:03:14.794 I/TestRunner( 6252): finished: j1_signInWindow(com.doomless.launcher.HomeTest)
+12-29 20:03:14.795 I/TestRunner( 6252): run finished: 23 tests, 1 failed, 0 ignored
+12-29 20:03:14.801 I/ActivityManager(  550): Force stopping com.doomless.launcher appid=10192 user=0: finished inst
+12-29 20:03:14.802 I/AndroidRuntime( 6237): VM exiting with result code 0.
+12-29 20:03:14.822 I/ActivityManager(  550): Killing 6252:com.doomless.launcher/u0a192 (adj 0): stop com.doomless.launcher due to finished inst
+12-29 20:03:14.823 W/ActivityTaskManager(  550): Force removing ActivityRecord{650efc4 u0 com.doomless.launcher/.MainActivity t30 f}}: app died, no saved state
+12-29 20:03:14.932 I/Zygote  (  360): Process 6252 exited due to signal 9 (Killed)

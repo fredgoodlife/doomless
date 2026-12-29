@@ -1,0 +1,4 @@
+
+com.doomless.launcher.UpdateTest:INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0
+before=20 after=21 locked_again=2 running=10388

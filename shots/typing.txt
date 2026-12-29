@@ -1,0 +1,9 @@
+[A] stored=[A] waited=0ms focused=true keyboard=true
+[A calm] stored=[A calm] waited=0ms focused=true keyboard=true
+[A calm business] stored=[A calm business] waited=0ms focused=true keyboard=true
+[A calm business that] stored=[A calm business that] waited=0ms focused=true keyboard=true
+[A calm business that runs] stored=[A calm business that runs] waited=0ms focused=true keyboard=true
+[A calm business that runs without] stored=[A calm business that runs without] waited=0ms focused=true keyboard=true
+[A calm business that runs without me] stored=[A calm business that runs without me] waited=0ms focused=true keyboard=true
+
+burst=[A calm business that runs without me]

@@ -1,0 +1,21 @@
+
+com.doomless.launcher.HomeTest:......................
+Error in j1_signInWindow(com.doomless.launcher.HomeTest):
+java.lang.AssertionError: Not on screen: First page
+	at com.doomless.launcher.HomeTest.miss(HomeTest.kt:54)
+	at com.doomless.launcher.HomeTest.text(HomeTest.kt:51)
+	at com.doomless.launcher.HomeTest.j1_signInWindow(HomeTest.kt:310)
+
+
+Time: 636.251
+There was 1 failure:
+1) j1_signInWindow(com.doomless.launcher.HomeTest)
+java.lang.AssertionError: Not on screen: First page
+	at com.doomless.launcher.HomeTest.miss(HomeTest.kt:54)
+	at com.doomless.launcher.HomeTest.text(HomeTest.kt:51)
+	at com.doomless.launcher.HomeTest.j1_signInWindow(HomeTest.kt:310)
+
+FAILURES!!!
+Tests run: 23,  Failures: 1
+
+

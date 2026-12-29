@@ -1,0 +1,2 @@
+Success: Device owner set to package com.doomless.launcher/.AdminReceiver
+Active admin set to component com.doomless.launcher/.AdminReceiver
