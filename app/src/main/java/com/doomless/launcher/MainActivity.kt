@@ -90,7 +90,7 @@ fun App(refresh: Int, homePresses: Int, goTo: Screen?, chat: String?, onChatShow
     var chatToOpen by remember { mutableStateOf<String?>(null) }
     var picture by remember { mutableStateOf<java.io.File?>(null) }
     var boards by remember { mutableIntStateOf(0) }
-    var screen by remember { mutableStateOf(Screen.Home) }
+    var screen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(Screen.Home) } // Android restarts the screen when the wallpaper changes
     var missing by remember { mutableStateOf<AppEntry?>(null) }
     val pager = rememberPagerState { tabs.size }
     val scope = rememberCoroutineScope()

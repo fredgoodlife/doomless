@@ -11,11 +11,20 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.content.res.ResourcesCompat
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The picture on the lock screen. */
 object Look {
+    /** Lives outside the screen, because Android restarts the screen as soon as the picture changes. */
+    val note = MutableStateFlow<String?>(null)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    fun put(done: String, what: suspend () -> Unit) { note.value = "One moment…"; scope.launch { note.value = if (runCatching { what() }.isSuccess) done else "That didn't work. Try another picture." } }
+
     private fun size(c: Context) = c.getSystemService(android.view.WindowManager::class.java).maximumWindowMetrics.bounds.let { it.width() to it.height() }
     private fun set(c: Context, b: Bitmap) { WallpaperManager.getInstance(c).setBitmap(b, null, true, WallpaperManager.FLAG_LOCK) }
 

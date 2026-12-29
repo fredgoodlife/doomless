@@ -354,19 +354,18 @@ private fun PhoneControls(controlled: Boolean, onChange: () -> Unit) {
 @Composable
 private fun LockPicture() {
     val c = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val app = c.applicationContext
     var open by remember { mutableStateOf(false) }
-    var line by remember { mutableStateOf("A photo of yours, your goals, or plain black.") }
-    fun put(done: String, what: suspend () -> Unit) { line = "One moment…"; scope.launch { line = if (runCatching { what() }.isSuccess) done else "That didn't work. Try another picture." } }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> if (u != null) put("Your photo is on the lock screen.") { Look.photo(c, u) } }
-    Control("Lock screen picture", line, if (open) null else "Change") { open = true }
+    val line by Look.note.collectAsState()
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> if (u != null) Look.put("Your photo is on the lock screen.") { Look.photo(app, u) } }
+    Control("Lock screen picture", line ?: "A photo of yours, your goals, or plain black.", if (open) null else "Change") { open = true }
     if (open) Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Pill("Photo", false) { pick.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
         Pill("My goals", false) {
             val goals = (0..2).map { Store(c).text("goal_$it").trim() }.filter { it.isNotEmpty() }
-            if (goals.isEmpty()) line = "Write a goal on the Goals tab first." else put("Your goals are on the lock screen.") { Look.goals(c, goals) }
+            if (goals.isEmpty()) Look.note.value = "Write a goal on the Goals tab first." else Look.put("Your goals are on the lock screen.") { Look.goals(app, goals) }
         }
-        Pill("Black", false) { put("The lock screen is plain black.") { Look.goals(c, emptyList()) } }
+        Pill("Black", false) { Look.put("The lock screen is plain black.") { Look.goals(app, emptyList()) } }
     }
 }
 

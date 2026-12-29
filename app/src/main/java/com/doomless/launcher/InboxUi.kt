@@ -110,7 +110,8 @@ private fun ChatView(t: Chat, onBack: () -> Unit) {
                 RoundButton(Icons.CONTENT, "Video call") { if (!Inbox.call(c, t, true)) note = "${t.app} isn't on this phone" }
                 Spacer(Modifier.width(8.dp))
             }
-            Pill(if (sure) "Sure?" else "Remove", false) { if (sure) { Inbox.remove(c, t.id); onBack() } else sure = true } }
+            if (sure) Pill("Remove?", true) { Inbox.remove(c, t.id); onBack() } else RoundButton(Icons.CROSS, "Remove chat") { sure = true }
+        }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), reverseLayout = true, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom)) {
             itemsIndexed(t.messages.asReversed()) { i, m ->
                 val before = t.messages.asReversed().getOrNull(i + 1)
@@ -212,7 +213,7 @@ private fun NewMessage(open: (AppEntry) -> Unit, onSent: (String) -> Unit, onBac
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
         TopBar("New message", onBack)
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("WhatsApp", "Email", "Slack", "Messenger", "Text").forEach { Pill(it, app == it) { app = it } }
+            listOf("WhatsApp", "Email", "Slack", "Text", "Messenger").forEach { Pill(it, app == it) { app = it } }
         }
         if (app != "Slack" && app != "Messenger") {
             Row(verticalAlignment = Alignment.CenterVertically) {

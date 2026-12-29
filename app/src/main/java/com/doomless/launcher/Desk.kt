@@ -67,7 +67,7 @@ fun agent(id: String) = when (id) {
     "chief-of-staff" -> "Chief of Staff"; "designer" -> "Graphic Designer"; "video-editor" -> "Video Editor"; "organic-social" -> "Organic Social"; "email" -> "Email"
     "cro" -> "Website"; "paid-strategist" -> "Paid Strategist"; "media-buyer" -> "Media Buyer"; "scout" -> "Ads Radar"; "fred" -> "For you"; "gabriel" -> "Gabriel"; else -> "Team"
 }
-private fun status(w: Work) = when (w.status) { "needs_fred" -> "Waiting for you"; "inbox", "planned" -> "Queued"; "in_progress" -> "Being made"; "in_review" -> "Being checked"; "approved" -> "Approved"; "done" -> "Done"; else -> "Dropped" }
+private fun status(w: Work) = when (w.status) { "needs_fred" -> "Snoozed"; "inbox", "planned" -> "Queued"; "in_progress" -> "Being made"; "in_review" -> "Being checked"; "approved" -> "Approved"; "done" -> "Done"; else -> "Dropped" }
 
 @Composable
 fun WorkRow(w: Work, onOpen: () -> Unit) = Card(Modifier.padding(bottom = 12.dp).clickable(onClick = onOpen)) {

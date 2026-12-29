@@ -114,7 +114,7 @@ class Cc(private val c: Context) {
                 val said = u.getJSONArray("comments").objects()
                 Reply(u.getInt("id"), u.getString("title"), said.last().getString("author"), said.joinToString("\n\n") { it.getString("body") })
             },
-            o.optInt("new_ideas"),
+            if (o.optInt("new_ideas") == 0) 0 else radar().first.count { it.status == "new" }, // the server counts every brand's
         )
     }
     private fun asset(o: JSONObject): Asset? = o.str("url")?.takeIf { it.startsWith("http") }?.let { Asset(it, o.str("kind") ?: "file", o.str("label") ?: it.substringAfterLast('/')) }

@@ -86,7 +86,7 @@ class HomeTest {
         text("Dashboard")
         val f = DateTimeFormatter.ofPattern("EEEE d MMMM")
         val later = LocalDate.now().plusDays(7)
-        desc("Next week").click(); desc(later.format(f)).click()
+        desc("Next week").click(); Thread.sleep(1500); desc(later.format(f)).click()
         text("Nothing on ${later.format(f)}"); shot("1-calendar-next-week")
         text("Today").click(); text("Nothing left today")
     }
@@ -186,7 +186,7 @@ class HomeTest {
         repeat(2) { if (d.findObject(By.text("Connect Prasanna")) == null) down() }; text("Connect Prasanna").click(); desc("Prasanna Control Center address")
         type("Password", "wrong"); closeKeyboard(); shot("1-sign-in"); d.findObjects(By.text("Sign in")).last().click(); text("Wrong password")
         type("Password", "check"); closeKeyboard(); d.findObjects(By.text("Sign in")).last().click()
-        text("3 waiting for you"); shot("1-dashboard")
+        text("3 waiting for you"); text("2 new ideas on the radar"); shot("1-dashboard")
         // Days 1 to 7 ago: 201 + … + 207.
         down(); down(); text("€1,428"); text("4,209"); part("−3%"); shot("1-dashboard-numbers")
         text("Set a monthly target").click(); type("Monthly sales target", "20000"); closeKeyboard(); text("Done").click(); part("€20,000 target this month"); shot("1-dashboard-target")
