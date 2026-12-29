@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private val tabs = listOf(
-    "Dashboard" to Icons.DASHBOARD, "Goals" to Icons.GOALS, "Business" to Icons.BUSINESS,
+    "Dashboard" to Icons.DASHBOARD, "Goals" to Icons.GOALS, "Business" to Icons.BUSINESS, "Research" to Icons.RESEARCH,
 )
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
@@ -116,7 +116,8 @@ fun App(refresh: Int, homePresses: Int, goTo: Screen?, chat: String?, onChatShow
                     when (page) {
                         0 -> DashboardTab(refresh, signIn) { screen = it }
                         1 -> GoalsTab({ picture = it }, boards) { screen = Screen.Focus }
-                        else -> BusinessTab(refresh, open) { screen = it }
+                        2 -> BusinessTab(refresh, open) { screen = it }
+                        else -> ResearchTab(refresh, signIn)
                     }
                 }
                 if (!WindowInsets.isImeVisible) TabBar(
@@ -150,7 +151,7 @@ fun App(refresh: Int, homePresses: Int, goTo: Screen?, chat: String?, onChatShow
 private fun TabBar(current: Int, onTab: (Int) -> Unit, onSearch: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(Modifier.weight(1f).clip(RoundedCornerShape(30.dp)).background(C.card).padding(6.dp)) {
             tabs.forEachIndexed { i, (name, icon) ->
@@ -161,7 +162,7 @@ private fun TabBar(current: Int, onTab: (Int) -> Unit, onSearch: () -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Glyph(icon, 21.dp, if (on) C.accent else C.muted)
-                    Text(name, Modifier.padding(top = 3.dp), style = Small.copy(fontSize = 12.sp, lineHeight = 16.sp, color = if (on) C.ink else C.muted))
+                    Text(name, Modifier.padding(top = 3.dp), style = Small.copy(fontSize = 12.sp, lineHeight = 16.sp, color = if (on) C.ink else C.muted), maxLines = 1, softWrap = false)
                 }
             }
         }

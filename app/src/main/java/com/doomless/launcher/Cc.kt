@@ -177,6 +177,23 @@ class Cc(private val c: Context) {
     suspend fun switchSource(id: Int, on: Boolean) { call("/api/sources/$id", "PATCH", JSONObject().put("active", on)) }
     suspend fun removeSource(id: Int) { call("/api/sources/$id", "DELETE") }
 
+    // ---------- research ----------
+
+    /** Issues, newest first, and what is waiting for the next one. Null when this Control Center doesn't do research yet. */
+    suspend fun research(): Pair<List<Issue>, List<Pair<Int, String>>>? {
+        val o = try { json("/api/research") } catch (e: CcError) { if (e.code == 404) return null else throw e }
+        return o.getJSONArray("issues").objects().map { i ->
+            val (read, missed) = i.getJSONArray("checked").objects().partition { it.optBoolean("read") }
+            Issue(LocalDate.parse(i.getString("week")), i.getString("headline"), i.getString("summary"), read.map { it.getString("source") }, missed.map { it.getString("source") }, i.getJSONArray("findings").objects().map { f ->
+                Finding(f.getInt("id"), f.getString("product"), f.getString("kind"), f.getString("title"), f.getString("detail"), f.str("quote"), f.str("evidence"), f.getString("source_label"), f.getString("source_url"), f.str("use_it"), f.getString("status"))
+            })
+        } to o.getJSONArray("notes").objects().map { it.getInt("id") to it.getString("body") }
+    }
+    suspend fun useFinding(id: Int) { call("/api/research/findings/$id/use", "POST", JSONObject()) }
+    suspend fun hideFinding(id: Int) { call("/api/research/findings/$id/hide", "POST", JSONObject()) }
+    suspend fun askResearch(words: String) { call("/api/research/notes", "POST", JSONObject().put("body", words)) }
+    suspend fun dropAsk(id: Int) { call("/api/research/notes/$id", "DELETE") }
+
     // ---------- social ----------
 
     /** Null when Instagram isn't connected to the Control Center yet. */

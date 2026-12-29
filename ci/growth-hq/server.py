@@ -18,6 +18,11 @@ idea = lambda i, hook, brand='prasanna': {'id': i, 'brand': brand, 'title': 'Ide
 IDEAS = [idea(1, 'Is your bathroom light the reason you are awake?'), idea(2, 'I tested my shower water.'), idea(3, 'Not on the phone', 'agency')]
 SOURCES = []
 IG = {'on': False}
+finding = lambda i, kind, product, title, **k: {'id': i, 'product': product, 'kind': kind, 'title': title, 'detail': 'Seen again and again in reviews of other brands.', 'quote': None, 'evidence': None, 'source_label': 'Trustpilot', 'source_url': ORIGIN + '/page/first', 'use_it': None, 'status': 'new', **k}
+ISSUES = [{'week': '2026-12-28', 'headline': 'Blanket buyers fear it breaks within weeks', 'summary': 'People want proof it lasts before they pay more.', 'checked': [{'source': 'Reviews', 'read': True}, {'source': 'Reddit', 'read': False}],
+  'findings': [finding(1, 'pain', 'Sauna blanket', 'Stops working after a few uses', quote='It gave up on me after four evenings', evidence='11 of 40 reviews', use_it='Show how we test it.'), finding(2, 'objection', 'Sauna blanket', 'Never hot enough'), finding(3, 'science', 'Red light', 'A small effect on sleep scores', evidence='5 trials, 240 people')]},
+  {'week': '2026-12-21', 'headline': 'An older headline', 'summary': 'Older.', 'checked': [], 'findings': []}]
+NOTES = []
 SOCIAL = {'username': 'prasanna.health', 'followers': 4210, 'posts': [{'id': '1', 'caption': 'Start with one room.', 'kind': 'image', 'image': ORIGIN + '/thumb.jpg', 'permalink': '', 'at': '2026-12-20T09:00', 'likes': 42, 'comments': 2, 'reach': 900, 'saved': None}],
   'comments': [{'id': '17900000000000001', 'text': 'Does the blanket fit a tall person?', 'username': 'lena.home', 'at': '', 'post_id': '1', 'post': 'Start with one room.', 'answered': False}]}
 PAGE = '<html><body style="font-size:28px;padding:40px"><h1>%s</h1><p><a href="/page/second">Same site</a></p><p><a href="http://example.org/">Somewhere else</a></p><p><a href="https://accounts.google.com/o/oauth2/auth">Sign in with Google</a></p></body></html>'
@@ -50,6 +55,7 @@ class H(BaseHTTPRequestHandler):
         if p == '/api/phone/numbers': return self.out(200, {'days': DAYS, 'updated_at': None})
         if p == '/api/brand': return self.out(200, {'sections': BRAND})
         if p == '/api/ideas': return self.out(200, {'ideas': IDEAS, 'sources': SOURCES})
+        if p == '/api/research': return self.out(200, {'issues': ISSUES, 'notes': NOTES})
         if p == '/api/runs': return self.out(200, [{'key': 'studio', 'configured': True}, {'key': 'scout', 'configured': False}])
         if p == '/api/phone/social': return self.out(200, SOCIAL) if IG['on'] else self.out(503, {'error': "Instagram isn't connected yet"})
         if p.endswith('/swipes'):
@@ -83,6 +89,12 @@ class H(BaseHTTPRequestHandler):
             i = int(p.split('/')[3]); swiped.discard(i) if b['verdict'] == 'undo' else swiped.add(i)
             return self.out(200, {'ok': True, 'briefed': 2} if b['verdict'] == 'like' else {'ok': True})
         parts = p.split('/')
+        if p.startswith('/api/research/findings/'):
+            for f in ISSUES[0]['findings']:
+                if f['id'] == int(parts[4]): f['status'] = {'use': 'used', 'hide': 'hidden'}[parts[5]]
+            return self.out(200, {'ok': True})
+        if p == '/api/research/notes': NOTES.append({'id': len(NOTES) + 1, 'body': b['body']}); return self.out(200, NOTES[-1])
+        if p.startswith('/api/research/notes/'): NOTES.clear(); return self.out(200, {'ok': True})
         if p.startswith('/api/ideas/'):
             for i in IDEAS:
                 if i['id'] == int(parts[3]): i['status'] = {'approve': 'approved', 'save': 'saved', 'kill': 'killed'}[b['verdict']]

@@ -41,6 +41,7 @@ object Icons {
     const val RADAR = "M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8"
     const val SHARE = "M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"
     const val TREND = "M4 18l6-6 4 4 6-9M15 7h5v5"
+    const val RESEARCH = "M9 3h6M10 3v6L4.500 18.500A1.700 1.700 0 0 0 6 21h12a1.700 1.700 0 0 0 1.500-2.500L14 9V3M7.500 14h9"
     const val LOCK = "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"
     const val SAVE = "M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"
 }

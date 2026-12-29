@@ -250,6 +250,13 @@ class HomeTest {
         assertEquals("Call five shops", Focus(st).answers(Review.now(false, LocalDate.now()).key)["next"])
         text("Month"); st.setText("daily_0", ""); st.setText("goal_0", "")
     }
+    @Test fun f9_research() {
+        prasanna(); launch(); text("Research").click(); text("Blanket buyers fear it breaks within weeks"); part("Not read: Reddit"); shot("2-research")
+        text("Science").click(); down(); text("A small effect on sleep scores"); assertFalse(d.hasObject(By.text("Never hot enough"))); shot("2-research-science")
+        launch(); text("Research").click(); text("Pains").click(); down(); part("gave up on me"); shot("2-research-finding"); text("Make something from it").click(); text("Your Chief of Staff has it.")
+        repeat(5) { down() }; type("For next week", "Is it hard to clean"); closeKeyboard(); down(); text("Add").click(); part("Monday's issue covers it"); down(); text("Is it hard to clean"); shot("2-research-ask")
+        val s = seen(); assertTrue(s, s.contains("findings\\/1\\/use") && s.contains("Is it hard to clean"))
+    }
     @Test fun f8_focusMath() {
         val d0 = LocalDate.of(2027, 2, 14)
         fun k(now: Double, q: String = "2027-1") = Key(1, 0, "x", 0.0, 100.0, now, q, null)
