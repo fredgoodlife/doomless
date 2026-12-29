@@ -122,7 +122,7 @@ fun App(refresh: Int, homePresses: Int, goTo: Screen?, chat: String?, onChatShow
                 }
                 if (!WindowInsets.isImeVisible) TabBar(
                     current = pager.currentPage,
-                    onTab = { scope.launch { pager.animateScrollToPage(it) } },
+                    onTab = { scope.launch { pager.scrollToPage(it) } }, // no slide: a tap during it would be lost
                     onSearch = { screen = Screen.Search },
                 )
             }
